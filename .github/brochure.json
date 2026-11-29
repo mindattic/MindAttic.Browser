@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "name": "MindAttic Browser",
+  "kind": "app",
+  "tagline": "See it, keep it: one click to your clipboard.",
+  "summary": "MindAttic Browser is a Windows browser for everyday browsing that turns anything on screen into a cropped screenshot or a finished video on your clipboard in one click, and serves a local site folder as if it were already deployed.",
+  "pitchTitle": "A browser built around the capture button",
+  "pitch": [
+    "You spot something worth keeping. Press **Ctrl+Shift+S**: the page is shot, a crop lightbox opens with the whole page selected, and Enter saves the image and puts it on the clipboard, ready to paste into a chat, a ticket or a document.",
+    "Recording works the same way. Press record, press it again, and the finished video's file is on the clipboard. Every capture is named after the site it shows and the moment it was taken, like `youtube.com_2026-10-11T20.45.28.638.png`, so a folder of captures explains itself.",
+    "For web developers it does one more thing: point it at a folder and the site opens at `https://<site>.local/`, behaving like the deployed page with no web server to run. It is built on WPF and Microsoft's WebView2 engine, with recording supplied by the MindAttic.Media.Capture packages."
+  ],
+  "audience": [
+    { "title": "People who share what they see", "text": "Bug reports, design feedback and how-tos get a cropped screenshot or a clip in one keystroke instead of a snipping-tool detour." },
+    { "title": "Static-site developers", "text": "Open a local site folder at a real `https://` host name and see it as visitors will, with no server to start." },
+    { "title": "Anyone recording a demo", "text": "Film a whole visit from the command line, cap it with a duration, or take a screenshot every few seconds." }
+  ],
+  "features": [
+    { "title": "One-click screenshots", "text": "Ctrl+Shift+S shoots the page, opens the crop lightbox, saves the PNG and copies it, all as one action." },
+    { "title": "A real crop lightbox", "text": "Drag to select, drag the box to move it, drag a handle to resize. Enter saves, Esc cancels, Ctrl+A takes the whole page again, and a size readout shows exactly what you keep." },
+    { "title": "Record to the clipboard", "text": "Ctrl+Shift+R starts and stops recording. The video is written as an MP4 plus a lossless MKV, and its file is placed on the clipboard to paste anywhere." },
+    { "title": "Self-explaining file names", "text": "Captures go to `<capture folder>\\<site>\\<site>_<timestamp>`, grouped and named by the site they show." },
+    { "title": "Local sites at https://<site>.local/", "text": "Open a folder or file and it is served through WebView2 virtual-host mapping, so relative paths, fonts and scripts behave like the live site. Other websites cannot read the folder." },
+    { "title": "Capture from the command line", "text": "`-capture video 8h` films a whole session, `-capture screen 5` takes a PNG every five seconds, and `hq` switches to a hardware HEVC tape. Disk, memory and encoder limits stop long runs safely." },
+    { "title": "Everyday browsing", "text": "Back, forward, reload and home, favorites with Ctrl+D, a history window, DevTools on F12, address-bar search with your chosen engine, and OAuth sign-in popups as real windows." },
+    { "title": "Settings in MindAttic.Vault", "text": "Home page, search engine, capture folder and clipboard and crop options live in the shared Vault settings file, and saved edits apply to the open window." },
+    { "title": "An LLM operator panel", "text": "The AutoWebNav panel can drive the page through tool calls such as navigate, click, set a field, choose an option, upload a file and read the page." }
+  ],
+  "stepsTitle": "From page to paste",
+  "steps": [
+    { "title": "Browse", "text": "Open any URL, search text, or a local site folder from the address bar or the command line." },
+    { "title": "Shoot or record", "text": "Ctrl+Shift+S for a screenshot, Ctrl+Shift+R to start and stop a recording." },
+    { "title": "Crop", "text": "Trim the screenshot in the lightbox, or turn the lightbox off in Settings to save the whole page at once." },
+    { "title": "Paste", "text": "The image, or the video's file, is already on your clipboard and saved in the site's capture folder." }
+  ],
+  "quickstart": {
+    "title": "Build and run it",
+    "text": "Needs Windows 10 2004 or later, the .NET 10 SDK, the WebView2 runtime, and the MindAttic.Media.Capture packages packed to a local NuGet folder.",
+    "lang": "powershell",
+    "code": "cd ..\\MindAttic.Media.Capture\ndotnet pack -c Release -o C:\\LocalNuGet\ncd ..\\MindAttic.Browser\n.\\run.ps1 -Redeploy -RunDebug https://example.com"
+  },
+  "screenshots": [
+    { "src": "docs/images/browser.png", "caption": "MindAttic Browser: the toolbar with star, screenshot, record, capture folder and settings", "alt": "The browser showing mindattic.com with navigation buttons, an address bar and capture buttons" },
+    { "src": "docs/images/crop-lightbox.png", "caption": "The crop lightbox: select, move, resize, then Enter to save and copy", "alt": "A dimmed page with a dashed selection box, a size readout and Whole page, Cancel and Save buttons" }
+  ],
+  "stack": ["C#", ".NET 10", "WPF", "WebView2", "Windows"],
+  "ecosystem": {
+    "text": [
+      "MindAttic Browser is the family's capture browser. Its recording and capture naming come from MindAttic.Media.Capture, its settings from MindAttic.Vault, and other tools start its Release build directly: MindAttic.Web's `capture.ps1` uses it to film the live sites.",
+      "It is deliberately not a Chrome replacement: no extensions, no sync, no accounts. It does one job well."
+    ],
+    "related": [
+      { "name": "MindAttic.Media.Capture", "text": "The recording and capture engine inside it" },
+      { "name": "MindAttic.Vault", "text": "Where its settings live" },
+      { "name": "MindAttic.Web", "text": "Uses it to record the MindAttic sites" },
+      { "name": "Automata", "text": "Source of the operator's tool-calling core" }
+    ]
+  },
+  "status": {
+    "stage": "Working toward 1.0",
+    "headline": "Browsing, capture, recording and local sites all work today",
+    "text": "Every feature on this page is built and in daily use as an internal tool. The remaining 1.0 work is recording its failures to MindAttic.Log and presenting the app as released.",
+    "milestone": "MindAttic Browser 1.0: the everyday capture browser."
+  },
+  "callToAction": "Make capturing the web a single keystroke"
+}
