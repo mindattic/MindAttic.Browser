@@ -29,12 +29,15 @@ click and serves local site folders at `https://<site>.local/`.
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
 | 900 | M.BRWS-T47 Crash diagnostics | Failures recorded in MindAttic.Log | M.BRWS-T48 Log to MindAttic.Log (990: M.BRWS-T10) |
-| 800 | M.BRWS-T49 1.0 release | README presents the released app | M.BRWS-T50 README released (890: M.BRWS-T9) |
+| 800 | M.BRWS-T49 1.0 release | docs/overview.md presents the released app | M.BRWS-T50 Docs show the released app (890: M.BRWS-T9) |
+
+MS-70 is the last milestone: the complete product is in [`SPEC.md`](SPEC.md), and everything outside these two epics
+is already built (epics M.BRWS-T53, T62, T73, T76).
 
 ## 5. Out of scope (not before this milestone)
-- Extensions, sync, accounts, a tab model beyond today's.
-- New AutoWebNav operator capabilities.
-- BrowserTarget parse edge-case audit tests, generic cleanups, bughunts and repo-sweep test runs.
+Nothing is deferred. Permanent rejections (extensions, sync, accounts, a Chrome-style tab model, new Ask Claude
+operator capabilities, standing bughunts and audit test lists) are on the spec's
+[Never in the product](SPEC.md#22-never-in-the-product) list.
 
 ## 6. Current verified state
 - Built on MindAttic.Media.Capture packages: c32d5c8. OAuth popups: cda6f05. Crop tracking: 144684b.
@@ -44,3 +47,6 @@ click and serves local site folders at `https://<site>.local/`.
 - 2026-11-27 — charter drafted from README, source layout, git log and tickets; Legion vote: **Approve**, 5 of 9
   voters answered, plurality quorum reached, consensus 1.0, no dissent.
 - Triage: 6 open → done 0, duplicate 0, wont-do 4 (T4, T7, T8, T37), kept 2 (T10, T9 reworded), new tasks 0.
+- 2026-11-30 — MAT-T360 consolidation: 6 open → done 0, superseded 0, wont-do 0, kept 6 (T9, T50 and T10 reworded:
+  the README is a pointer, the Log package is 4.x); spec: built 19, active 2, next milestones 0 stories (MS-70 is the
+  finished product).

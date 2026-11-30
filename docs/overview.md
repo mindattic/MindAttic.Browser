@@ -6,6 +6,12 @@ A Windows browser for everyday browsing that turns anything on screen into a scr
 
 ![MindAttic Browser showing mindattic.com: back, forward, reload and home on the left, the address bar, and star, screenshot, record, capture folder and settings buttons on the right](images/browser.png)
 
+## Scope
+
+The complete product, every epic, feature and story, built or not, is in [SPEC.md](SPEC.md). The current finish line,
+MindAttic.Browser 1.0 (crash logging plus these docs presenting it as released), is in [RELEASE.md](RELEASE.md); it is
+also the last milestone, because everything else in the spec is built.
+
 ## Why
 
 - You see something worth keeping while browsing: one click (or Ctrl+Shift+S) shoots it, lets you crop it, saves it and puts it on the clipboard, ready to paste.
