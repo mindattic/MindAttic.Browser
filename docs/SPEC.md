@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` this is a **platform** repo: the shared everyday and capture **browser**, reused by every app that needs one.
+
 MindAttic.Browser is a WPF + WebView2 Windows browser for the owner's everyday browsing. Anything on screen becomes a
 screenshot or a video on the clipboard in one click, every capture is named after the site it shows, and a local site
 folder opens at `https://<site>.local/` as if it were deployed. Its settings live in MindAttic.Vault, it records its
@@ -189,10 +191,10 @@ Settings live in MindAttic.Vault; the shared run menu deploys to R:.
   Acceptance:
   - Given the Release build, when it runs, then every window shows `assets/browser.ico`.
 
-### E5. Crash diagnostics — M.BRWS-T47 — MS-70
+### E5. Crashes leave a diagnosis — M.BRWS-T47 — MS-70
 Failures and unhandled exceptions are recorded where they can be read.
 
-#### F5.1 Log to MindAttic.Log — M.BRWS-T48 — MS-70
+#### F5.1 Crash detail in the shared log — M.BRWS-T48 — MS-70
 - **T5.1.1 Log to MindAttic.Log** — M.BRWS-T10 — MS-70
   As the owner, I want startup, data-changing actions, failures and unhandled exceptions written to the Browser's
   Vault-assigned MindAttic.Log database, so that a crash leaves a record.
@@ -203,7 +205,7 @@ Failures and unhandled exceptions are recorded where they can be read.
 ### E6. 1.0 release — M.BRWS-T49 — MS-70
 The polish-and-release epic: the Browser is presented as a released 1.0 app.
 
-#### F6.1 Docs show the released app — M.BRWS-T50 — MS-70
+#### F6.1 Docs match 1.0 — M.BRWS-T50 — MS-70
 - **T6.1.1 Overview presents 1.0** — M.BRWS-T9 — MS-70
   As a reader of the docs, I want `docs/overview.md` to show 1.0 as released with current screenshots and a section on
   Ask Claude, so that the docs match the app.
@@ -219,6 +221,8 @@ The polish-and-release epic: the Browser is presented as a released 1.0 app.
 - **Reliability:** a redeploy never kills a capture in progress; an unreadable settings file never resets settings.
 
 ## 6. Interfaces and dependencies
+**Platform it relies on (docs/ECOSYSTEM.md):** MindAttic.Log (crash and error detail), MindAttic.Legion (the Ask Claude operator's LLM calls), MindAttic.Vault (settings and keys), MindAttic.Agency, MindAttic.Tickets.
+
 - **Uses:** MindAttic.Media.Capture.Wpf and .WebView2 (recording, naming, flags), MindAttic.Vault (settings),
   MindAttic.Components.Wpf (styles), MindAttic.Legion credentials (Ask Claude), MindAttic.Log (E5).
 - **Used by:** MindAttic.Web `capture.ps1`, `tickets view` and MindAttic.Media.Capture, which all start
@@ -232,3 +236,4 @@ The polish-and-release epic: the Browser is presented as a released 1.0 app.
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, overview, RELEASE charter, code, commit log and ticket history; built work filed as epics E1–E4; MS-70 is the finished product, since the docs describe nothing beyond it and rule out extensions, sync and accounts | MAT-T398 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 0 buckets, 1 requires added, 1 platform re-point (crash detail named as the shared Log sink); E5 and E6 are single-feature epics, kept: each is one outcome | MAT-T466 |

@@ -67,8 +67,8 @@ _Nothing recorded yet._
 | M.BRWS-T44 | 2026-11-26 | fix | closed | set_field blurs the field it just filled, so press_enter (which targets the focused element) hits the page body | d7bf90934cb13291f6fe91cba67ab9c8b514b56c |
 | M.BRWS-T45 | 2026-11-26 | fix | closed | check_checkbox over-matches: labelOf appends the parent's whole text, so sibling checkboxes sharing a parent all match one phrase | aef04b0f20e1e1942050b0368395141d1b3fd65e |
 | M.BRWS-T46 | 2026-11-26 | fix | closed | Crop box move/resize drifts from the cursor after hitting the image edge: _last tracks the unclamped cursor | 144684b |
-| M.BRWS-T47 | 2026-11-27 | feature | open | Failures and unhandled exceptions are recorded where they can be read (portfolio reset, M.EXPT-T48) | — |
-| M.BRWS-T48 | 2026-11-27 | feature | open | The Browser writes startup, failures and unhandled exceptions to its Vault-assigned MindAttic.Log.db | — |
+| M.BRWS-T47 | 2026-11-27 | feature | open | When the browser crashes, the owner can see why from one place | — |
+| M.BRWS-T48 | 2026-11-27 | feature | open | Crash and error detail is written to the shared MindAttic.Log sink, not a private log | — |
 | M.BRWS-T49 | 2026-11-27 | feature | open | Present the Browser as a released 1.0 app (portfolio reset, M.EXPT-T48) | — |
 | M.BRWS-T50 | 2026-11-27 | feature | open | docs/overview.md shows the released state with current screenshots | — |
 | M.BRWS-T51 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | ddf2707 |
