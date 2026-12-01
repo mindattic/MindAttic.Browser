@@ -11,6 +11,8 @@ namespace MindAttic.Browser;
 /// </summary>
 public partial class HistoryWindow : Window
 {
+    private static readonly Serilog.ILogger Log = BrowserLog.For("HistoryWindow");
+
     private readonly BrowserSettings _settings;
     private readonly Action _save;
     private readonly Action<string> _navigate;
@@ -61,6 +63,7 @@ public partial class HistoryWindow : Window
         FlushStatus.Text = count == 0
             ? "History is already empty."
             : $"Cleared {count} page(s) from {label}.";
+        if (count > 0) Log.Information("Cleared {Count} history entries from {Label}", count, label);
     }
 
     private void OnOpenSelected(object sender, MouseButtonEventArgs e)

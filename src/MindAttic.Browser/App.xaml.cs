@@ -26,6 +26,12 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        BrowserLog.Start();
+        var log = BrowserLog.For("App");
+        DispatcherUnhandledException += (_, x) => { log.Fatal(x.Exception, "Unhandled on the UI thread"); x.Handled = true; };
+        AppDomain.CurrentDomain.UnhandledException += (_, x) => log.Fatal(x.ExceptionObject as Exception, "Unhandled");
+        TaskScheduler.UnobservedTaskException += (_, x) => log.Error(x.Exception, "Unobserved task exception");
+
         Settings = SettingsStore.Load();
         var target = BrowserTarget.Parse(e.Args, home: Settings.HomePage, searchUrl: Settings.SearchUrl);
         var folder = Settings.ResolvedCaptureFolder();
@@ -34,7 +40,14 @@ public partial class App : Application
             o.AppName = target.AppName;
             o.OutputRoot = folder;
         });
+        log.Information("Started {Version} on {Target}", typeof(App).Assembly.GetName().Version, target.Url);
         MainWindow = new MainWindow(target);
         MainWindow.Show();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        BrowserLog.Stop();
+        base.OnExit(e);
     }
 }

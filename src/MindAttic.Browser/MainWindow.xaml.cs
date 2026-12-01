@@ -18,6 +18,8 @@ public partial class MainWindow : Window
 {
     private const string RecordIcon = "", StopIcon = "", StarIcon = "", StarFilledIcon = "";
 
+    private static readonly Serilog.ILogger Log = BrowserLog.For("MainWindow");
+
     private readonly BrowserTarget _target;
     private readonly DispatcherTimer _stateTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private bool _busyRecording;
@@ -104,6 +106,7 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or System.Runtime.InteropServices.COMException)
         {
             Status.Text = $"WebView2 runtime unavailable: {ex.Message}";
+            Log.Error(ex, "WebView2 runtime unavailable");
             return;
         }
         var core = Web.CoreWebView2;
@@ -182,6 +185,7 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or NotSupportedException)
         {
             Status.Text = $"Screenshot failed: {ex.Message}";
+            Log.Warning(ex, "Screenshot failed");
             return;
         }
 
@@ -212,10 +216,12 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Status.Text = $"Could not save the screenshot: {ex.Message}";
+            Log.Warning(ex, "Could not save the screenshot");
             return;
         }
         var copied = Settings.CopyToClipboard && ClipboardService.CopyImage(image, file);
         Status.Text = $"Saved {file}{(copied ? " and copied it to the clipboard" : "")}.";
+        Log.Information("Saved screenshot {File}", file);
     }
 
     // ---------------------------------------------------------------- record
@@ -238,6 +244,7 @@ public partial class MainWindow : Window
             {
                 await capture.StartRecordingAsync("browser", new RecordingOptions { Preset = CapturePreset.Trailer });
                 Status.Text = capture.IsRecording ? "Recording… press ■ or Ctrl+Shift+R to stop." : "Recording could not start; see the capture log.";
+                if (!capture.IsRecording) Log.Warning("Recording could not start");
                 return;
             }
             Status.Text = "Writing the recording…";
@@ -245,11 +252,13 @@ public partial class MainWindow : Window
             if (!r.Succeeded)
             {
                 Status.Text = $"Recording failed: {r.Error}";
+                Log.Warning("Recording failed: {Error}", r.Error);
                 return;
             }
             var file = r.Files.FirstOrDefault(f => f.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)) ?? r.PrimaryFile!;
             var copied = Settings.CopyToClipboard && ClipboardService.CopyFile(file);
             Status.Text = $"Saved {file} ({r.Duration.TotalSeconds:0.#}s){(copied ? " and copied it to the clipboard" : "")}.";
+            Log.Information("Saved recording {File} ({Seconds}s)", file, r.Duration.TotalSeconds);
         }
         finally
         {
@@ -304,8 +313,8 @@ public partial class MainWindow : Window
     private void OnToggleStar(object sender, RoutedEventArgs e)
     {
         if (CurrentUrl is not { } url) return;
-        if (Settings.IsFavorite(url)) Settings.Unstar(url, DateTimeOffset.Now);
-        else Settings.Star(url, Web.CoreWebView2?.DocumentTitle, DateTimeOffset.Now);
+        if (Settings.IsFavorite(url)) { Settings.Unstar(url, DateTimeOffset.Now); Log.Information("Unstarred {Url}", url); }
+        else { Settings.Star(url, Web.CoreWebView2?.DocumentTitle, DateTimeOffset.Now); Log.Information("Starred {Url}", url); }
         SaveSettings();
         UpdateStar();
     }
@@ -427,6 +436,7 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Status.Text = $"Could not save settings: {ex.Message}";
+            Log.Warning(ex, "Could not save settings");
         }
     }
 }

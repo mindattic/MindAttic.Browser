@@ -195,7 +195,7 @@ Settings live in MindAttic.Vault; the shared run menu deploys to R:.
 Failures and unhandled exceptions are recorded where they can be read.
 
 #### F5.1 Crash detail in the shared log — M.BRWS-T48 — MS-70
-- **T5.1.1 Log to MindAttic.Log** — M.BRWS-T10 — MS-70
+- **T5.1.1 Log to MindAttic.Log** — M.BRWS-T10 — built
   As the owner, I want startup, data-changing actions, failures and unhandled exceptions written to the Browser's
   Vault-assigned MindAttic.Log database, so that a crash leaves a record.
   Acceptance:
