@@ -236,4 +236,4 @@ The polish-and-release epic: the Browser is presented as a released 1.0 app.
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, overview, RELEASE charter, code, commit log and ticket history; built work filed as epics E1–E4; MS-70 is the finished product, since the docs describe nothing beyond it and rule out extensions, sync and accounts | MAT-T398 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 3 renamed, 0 buckets, 1 requires added, 1 platform re-point (crash detail named as the shared Log sink); E5 and E6 are single-feature epics, kept: each is one outcome | MAT-T466 |
+| 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 0 buckets, 1 requires added, 1 platform re-point (crash detail named as the shared Log sink); E5 and E6 are single-feature epics, kept: each is one outcome | MAT-T466 |
