@@ -30,7 +30,7 @@ _Nothing recorded yet._
 | M.BRWS-T7 | 2026-10-16 | chore | wont-do | Run the full unit test suite and fix every failure (each under its own fix ticket) until it passes; put the passing run in --ref. No test project: close this wont-do saying so | portfolio reset: repo-sweep test loop; tests run only on explicit owner request |
 | M.BRWS-T8 | 2026-10-16 | chore | wont-do | Clean up code and docs: remove dead code, stale comments and outdated or duplicated docs, and simplify where behaviour doesn't change (/simplify); tests stay green | portfolio reset: generic cleanup, audit nice-to-have |
 | M.BRWS-T9 | 2026-10-16 | docs | open | docs/overview.md presents MindAttic.Browser 1.0 as released: status badge from work-in-progress to live, screenshots (browser.png, crop-lightbox.png) retaken from the current Release build, and a short section on the Ask Claude (AutoWebNav) operator panel | user request 2026-10-16: approved repo sweep |
-| M.BRWS-T10 | 2026-10-16 | feature | open | Log to MindAttic.Log: the app writes startup, user actions that change data, failures and unhandled exceptions (UI thread, AppDomain, unobserved tasks) to the MindAttic.Log database Vault assigns it, through the current MindAttic.Log package, tagged with its Component; tests point the log at a temp file | M.FLOW-T92 |
+| M.BRWS-T10 | 2026-10-16 | feature | closed | Log to MindAttic.Log: the app writes startup, user actions that change data, failures and unhandled exceptions (UI thread, AppDomain, unobserved tasks) to the MindAttic.Log database Vault assigns it, through the current MindAttic.Log package, tagged with its Component; tests point the log at a temp file | 15e1640 |
 | M.BRWS-T11 | 2026-10-16 | docs | closed | Update USER_STORIES.md | — |
 | M.BRWS-T12 | 2026-10-18 | feature | closed | Add Ctrl+H browsing history: recorded per visit, viewable in a History window, cleared in widening buckets | — |
 | M.BRWS-T13 | 2026-10-18 | feature | closed | Add Ask Claude (AutoWebNav): a chat panel that drives the live browser pane via an agentic Operator tool-use loop | — |
@@ -67,8 +67,8 @@ _Nothing recorded yet._
 | M.BRWS-T44 | 2026-11-26 | fix | closed | set_field blurs the field it just filled, so press_enter (which targets the focused element) hits the page body | d7bf90934cb13291f6fe91cba67ab9c8b514b56c |
 | M.BRWS-T45 | 2026-11-26 | fix | closed | check_checkbox over-matches: labelOf appends the parent's whole text, so sibling checkboxes sharing a parent all match one phrase | aef04b0f20e1e1942050b0368395141d1b3fd65e |
 | M.BRWS-T46 | 2026-11-26 | fix | closed | Crop box move/resize drifts from the cursor after hitting the image edge: _last tracks the unclamped cursor | 144684b |
-| M.BRWS-T47 | 2026-11-27 | feature | open | When the browser crashes, the owner can see why from one place | — |
-| M.BRWS-T48 | 2026-11-27 | feature | open | Crash and error detail is written to the shared MindAttic.Log sink, not a private log | — |
+| M.BRWS-T47 | 2026-11-27 | feature | closed | When the browser crashes, the owner can see why from one place | children done |
+| M.BRWS-T48 | 2026-11-27 | feature | closed | Crash and error detail is written to the shared MindAttic.Log sink, not a private log | children done |
 | M.BRWS-T49 | 2026-11-27 | feature | open | Present the Browser as a released 1.0 app (portfolio reset, M.EXPT-T48) | — |
 | M.BRWS-T50 | 2026-11-27 | feature | open | docs/overview.md shows the released state with current screenshots | — |
 | M.BRWS-T51 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | ddf2707 |
