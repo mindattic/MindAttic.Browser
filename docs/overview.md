@@ -2,7 +2,7 @@
 
 A Windows browser for everyday browsing that turns anything on screen into a screenshot or a video on your clipboard in one click, and serves a local site folder as if it were deployed.
 
-[![.NET](https://img.shields.io/badge/.NET-10-512bd4)](../src/MindAttic.Browser/MindAttic.Browser.csproj) [![WebView2](https://img.shields.io/badge/engine-WebView2-0078d4)](https://developer.microsoft.com/microsoft-edge/webview2/) [![Tests](https://img.shields.io/badge/tests-NUnit-2ea043)](../tests/MindAttic.Browser.Tests) [![Status](https://img.shields.io/badge/status-work--in--progress-orange)](#)
+[![.NET](https://img.shields.io/badge/.NET-10-512bd4)](../src/MindAttic.Browser/MindAttic.Browser.csproj) [![WebView2](https://img.shields.io/badge/engine-WebView2-0078d4)](https://developer.microsoft.com/microsoft-edge/webview2/) [![Tests](https://img.shields.io/badge/tests-NUnit-2ea043)](../tests/MindAttic.Browser.Tests) [![Status](https://img.shields.io/badge/status-live-2ea043)](#)
 
 ![MindAttic Browser showing mindattic.com: back, forward, reload and home on the left, the address bar, and star, screenshot, record, capture folder and settings buttons on the right](images/browser.png)
 
@@ -37,6 +37,10 @@ Ctrl+L focuses the address bar and F12 opens DevTools. Text that isn't a URL is 
 ![The crop lightbox over the browser: the page dimmed except a dashed selection box around the MindAttic logo, with a size readout and Whole page, Cancel and Save buttons](images/crop-lightbox.png)
 
 A screenshot opens over the browser with the whole page selected. Drag to select what to keep, drag the box to move it, drag a handle to resize it. Enter saves, Esc cancels, Ctrl+A selects the whole page again. Turn the lightbox off in Settings to save the whole page immediately.
+
+### Ask Claude (AutoWebNav)
+
+Open ⚙ and pick **Ask Claude** for a chat panel that drives the live browser pane next to it — not a copy of it (M.BRWS-T13/T73-T75). Type an instruction and press Enter (Shift+Enter for a new line) or Send; Stop cancels a run in progress. Claude works the page through an agentic tool-use loop, one call at a time, each one logged in the panel: `search`, `navigate`, `read_page`, `click`, the form tools (`set_field`, `check_checkbox`, `choose_option`, `select_dropdown`, `upload_file`, `press_enter`) and `wait`. It needs a Claude API key in the shared MindAttic credential store under the `claude` id — the same key every other MindAttic app's Claude calls use, set up once via MindAttic.Launcher's Settings or `ANTHROPIC_API_KEY`.
 
 ## Quick start
 
