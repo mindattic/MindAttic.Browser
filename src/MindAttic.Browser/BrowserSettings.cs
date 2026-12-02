@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using MindAttic.Vault.Settings;
 using MindAttic.Vault.Settings.Manifest;
 
@@ -108,8 +109,66 @@ public sealed class BrowserSettings
 
     // ---------------------------------------------------------------- history
 
-    public void RecordVisit(string url, string? title, DateTimeOffset now) =>
-        History.Add(new HistoryEntry { Url = url, Title = string.IsNullOrWhiteSpace(title) ? url : title!.Trim(), VisitedAt = now });
+    /// <summary>Query-param names that look like secrets by URL convention even though they don't end in
+    /// "...Key" the way <see cref="SettingsManifestBuilder.LooksLikeSecretName"/> expects — the bare "key"
+    /// Google/Firebase sign-in redirects use (M.BRWS-T81).</summary>
+    private static readonly Regex UrlSecretParamName = new("^key$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>Value shapes MindAttic.Vault.Ecosystem.Tests' SecretScanner also flags, mirrored here (not
+    /// referenced directly — that scanner lives in a test project the browser can't depend on) so a secret-shaped
+    /// value gets redacted even under a param name that doesn't hint at it (M.BRWS-T81).</summary>
+    private static readonly Regex[] SecretValueShapes =
+    [
+        new(@"\bsk-[A-Za-z0-9_\-]{16,}", RegexOptions.CultureInvariant),
+        new(@"\bAIza[0-9A-Za-z_\-]{30,}", RegexOptions.CultureInvariant),
+        new(@"\bxai-[A-Za-z0-9]{20,}", RegexOptions.CultureInvariant),
+        new(@"\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{30,}", RegexOptions.CultureInvariant),
+        new(@"\bxox[abprs]-[A-Za-z0-9\-]{10,}", RegexOptions.CultureInvariant),
+        new(@"\bAKIA[0-9A-Z]{16}\b", RegexOptions.CultureInvariant),
+        new(@"\beyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}", RegexOptions.CultureInvariant),
+        new(@"\bgsk_[A-Za-z0-9]{30,}", RegexOptions.CultureInvariant),
+    ];
+
+    /// <summary>Replaces secret-looking query-param values in <paramref name="text"/> with "REDACTED" before it's
+    /// persisted to history (M.BRWS-T81) — a Midjourney Google sign-in redirect's <c>apiKey=AIza...</c> is the
+    /// case that found this. A param is redacted when its name looks like a secret the way MindAttic.Vault's own
+    /// manifest rule does (apiKey, token, clientSecret, ...), or the bare "key" URL convention, or its value is
+    /// shaped like a known provider key. <paramref name="text"/> need not be a URL — called on the title too,
+    /// in case a title ever embeds one; text with no "?param=value" shape passes through unchanged.</summary>
+    internal static string RedactSecrets(string text)
+    {
+        var questionMark = text.IndexOf('?');
+        if (questionMark < 0) return text;
+        var prefix = text[..questionMark];
+        var rest = text[(questionMark + 1)..];
+        var fragmentIndex = rest.IndexOf('#');
+        var fragment = fragmentIndex < 0 ? "" : rest[fragmentIndex..];
+        var query = fragmentIndex < 0 ? rest : rest[..fragmentIndex];
+        if (query.Length == 0) return text;
+
+        var parts = query.Split('&');
+        var changed = false;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var eq = parts[i].IndexOf('=');
+            if (eq < 0 || eq == parts[i].Length - 1) continue;
+            var name = Uri.UnescapeDataString(parts[i][..eq]);
+            var value = Uri.UnescapeDataString(parts[i][(eq + 1)..]);
+            var looksSecret = SettingsManifestBuilder.LooksLikeSecretName(name) || UrlSecretParamName.IsMatch(name)
+                               || SecretValueShapes.Any(p => p.IsMatch(value));
+            if (!looksSecret) continue;
+            parts[i] = $"{parts[i][..eq]}=REDACTED";
+            changed = true;
+        }
+        return changed ? $"{prefix}?{string.Join('&', parts)}{fragment}" : text;
+    }
+
+    public void RecordVisit(string url, string? title, DateTimeOffset now)
+    {
+        var safeUrl = RedactSecrets(url);
+        var safeTitle = string.IsNullOrWhiteSpace(title) ? safeUrl : RedactSecrets(title!.Trim());
+        History.Add(new HistoryEntry { Url = safeUrl, Title = safeTitle, VisitedAt = now });
+    }
 
     /// <summary>History, newest first.</summary>
     public IReadOnlyList<HistoryEntry> RecentHistory() => History.OrderByDescending(h => h.VisitedAt).ToList();

@@ -135,9 +135,10 @@ public partial class MainWindow : Window
             Title = string.IsNullOrWhiteSpace(core.DocumentTitle) ? "MindAttic Browser" : $"{core.DocumentTitle} — MindAttic Browser";
             // The title commonly arrives after NavigationCompleted already recorded the visit
             // with a blank/stale one — patch the newest entry for this URL instead of leaving it wrong.
+            // RecordVisit redacted the stored Url, so match against that same redaction (M.BRWS-T81).
             if (!string.IsNullOrWhiteSpace(core.DocumentTitle) &&
-                Settings.History.LastOrDefault(h => h.Url == core.Source) is { } entry)
-                entry.Title = core.DocumentTitle;
+                Settings.History.LastOrDefault(h => h.Url == BrowserSettings.RedactSecrets(core.Source)) is { } entry)
+                entry.Title = BrowserSettings.RedactSecrets(core.DocumentTitle);
         };
         core.NavigationCompleted += (_, e) =>
         {
