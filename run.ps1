@@ -6,21 +6,20 @@
 .DESCRIPTION
     A thin wrapper over the shared deploy-lib.ps1 (Invoke-AppRun, MAT-T301). run.bat beside it (written by
     deploy-lib.ps1's Write-RunBat) opens the same menu on a double-click.
-      1) Redeploy     builds the Browser to R:\MindAttic\Apps\MindAttic.Browser\{Debug,Release}
-                      Debug   framework-dependent (fast rebuilds, the dev/test copy)
-                      Release self-contained single-file win-x64 (no .NET runtime needed)
-      2) Run Debug    R:\...\Debug\MindAttic.Browser.exe in this console; extra arguments (a URL or site folder,
-                      -capture video) pass through
-      3) Run Release  R:\...\Release\MindAttic.Browser.exe, started the way a double-click would start it
+      1) Redeploy     builds Release (self-contained single-file win-x64, no .NET runtime needed) and deploys it
+                      to <Release folder>\MindAttic.Browser (what /release does)
+      2) Run Debug    builds Debug and runs it from the repo's bin in this console; extra arguments (a URL or site
+                      folder, -capture video) pass through. Debug is never deployed.
+      3) Run Release  <Release folder>\MindAttic.Browser\MindAttic.Browser.exe, started the way a double-click would
     Picks combine: 13 is Deploy & Run. Tools that open a page (MindAttic.Web's capture.ps1, Tickets' `view`,
-    MindAttic.Media.Capture) start R:\MindAttic\Apps\MindAttic.Browser\Release\MindAttic.Browser.exe directly.
+    MindAttic.Media.Capture) start <Release folder>\MindAttic.Browser\MindAttic.Browser.exe directly.
 
     The Browser's own differences, in the override block below:
-      - PreBuild asks a running copy of that config to close and waits up to 30s, so a capture in progress can
-        export; if it is still open, that config's build is skipped and the deployed copy kept.
+      - PreBuild asks a running deployed copy to close and waits up to 30s, so a capture in progress can
+        export; if it is still open, the build is skipped and the deployed copy kept.
       - PostBuild runs the exe with --write-settings-manifest so MindAttic Vault shows this build's settings, and
-        after the Release build points any Desktop or Start-menu MindAttic.Browser shortcut still aimed at the old
-        C:\Apps\MindAttic.Browser install at the Release exe.
+        points any Desktop or Start-menu MindAttic.Browser shortcut still aimed at an old install
+        (C:\Apps\MindAttic.Browser or <Temp folder>\MindAttic\Apps\MindAttic.Browser) at the deployed exe.
 
     Callers from before the shared menu: -Launch means -Redeploy -RunRelease.
 
@@ -45,7 +44,7 @@ $Override = @{
     Plan      = @{ Kind = 'dotnet'; Projects = @("$repoRoot\src\MindAttic.Browser\MindAttic.Browser.csproj") }
     PreBuild  = {
         param($Config, $Out)
-        $target = Get-DeployTarget -RepoName 'MindAttic.Browser' -Config $Config
+        $target = Get-DeployTarget -RepoName 'MindAttic.Browser'
         $running = @(Get-Process 'MindAttic.Browser' -ErrorAction SilentlyContinue | Where-Object {
             try { $_.Path -and $_.Path.StartsWith("$target\", [StringComparison]::OrdinalIgnoreCase) } catch { $false }
         })
@@ -63,13 +62,13 @@ $Override = @{
         $exe = Join-Path $Out 'MindAttic.Browser.exe'
         $manifest = Start-Process -FilePath $exe -ArgumentList '--write-settings-manifest' -WorkingDirectory $Out -Wait -PassThru -WindowStyle Hidden
         if ($manifest.ExitCode -ne 0) { Write-Host "  (--write-settings-manifest exited $($manifest.ExitCode))" -ForegroundColor DarkYellow }
-        if ($Config -ne 'Release') { return }
-
+        $oldInstalls = 'C:\Apps\MindAttic.Browser\*', (Join-Path (Get-MindAtticTemp) 'MindAttic\Apps\MindAttic.Browser\*')
         $shell = New-Object -ComObject WScript.Shell
         foreach ($dir in [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs')) {
             Get-ChildItem -LiteralPath $dir -Filter 'MindAttic*Browser*.lnk' -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
                 $lnk = $shell.CreateShortcut($_.FullName)
-                if ($lnk.TargetPath -notlike 'C:\Apps\MindAttic.Browser\*') { return }
+                $old = $lnk.TargetPath
+                if (-not ($oldInstalls | Where-Object { $old -like $_ })) { return }
                 $lnk.TargetPath = $exe
                 $lnk.Arguments = ''
                 $lnk.WorkingDirectory = $Out

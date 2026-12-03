@@ -14,15 +14,15 @@ click and serves local site folders at `https://<site>.local/`.
 
 ## 2. The milestone: MindAttic.Browser 1.0 {#milestone}
 - **Milestone:** MS-70, "MindAttic.Browser 1.0: everyday capture browser"
-- **Published means:** internal tool at `R:\MindAttic\Apps\MindAttic.Browser\Release\MindAttic.Browser.exe`,
-  deployed by `run.ps1`.
+- **Published means:** internal tool at `<Release folder>\MindAttic.Browser\MindAttic.Browser.exe`,
+  deployed by `run.ps1` Redeploy (`/release`).
 - **The natural stopping point:** browsing, capture, recording, local sites and Vault settings all work today.
   What is missing for a 1.0 is a record of its failures (it logs nowhere) and a README that presents it as
   released instead of work in progress.
 
 ## 3. Done when (acceptance checks)
 1. build — `MindAttic.Browser.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\MindAttic.Browser\Release\MindAttic.Browser.exe`.
+2. exists — `<Release folder>\MindAttic.Browser\MindAttic.Browser.exe`.
 3. signoff — the owner browses, takes a cropped screenshot and records a clip in the Release build.
 
 ## 4. Epics, in priority order

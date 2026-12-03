@@ -43,8 +43,8 @@ deployed.
 ### 4.1 Projects
 - `src/MindAttic.Browser` — the WPF app, `net10.0-windows10.0.19041.0`, version 1.0.0.
 - `tests/MindAttic.Browser.Tests` — NUnit.
-- `run.ps1` / `run.bat` — the shared run menu; Release deploys self-contained to
-  `R:\MindAttic\Apps\MindAttic.Browser\Release`.
+- `run.ps1` / `run.bat` — the shared run menu; Redeploy builds Release self-contained to
+  `<Release folder>\MindAttic.Browser` (`R:\Apps\MindAttic.Browser` here).
 
 ### 4.2 Domain model (the nouns)
 `BrowserTarget`, `BrowserSettings` (home page, search engine, capture folder, clipboard and crop
@@ -58,7 +58,7 @@ options, pinned toolbar actions), capture file, favorite, history entry.
 Inherits `MindAttic.HouseRules.md` by reference.
 1. **Capture is one action.** {#M.BRWS-LAW-1} Shoot, save and copy happen together.
 2. **Other tools start the Release exe.** {#M.BRWS-LAW-2} MindAttic.Web `capture.ps1`, `tickets view`
-   and Media.Capture launch `R:\MindAttic\Apps\MindAttic.Browser\Release\MindAttic.Browser.exe`.
+   and Media.Capture launch `<Release folder>\MindAttic.Browser\MindAttic.Browser.exe`.
 3. **Settings are Vault's.** {#M.BRWS-LAW-3} No settings dialog of its own; browsing data
    (favorites, history) stays local.
 

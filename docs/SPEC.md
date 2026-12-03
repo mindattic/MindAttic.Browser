@@ -27,7 +27,7 @@ that exists today, with crash logging and its docs presenting it as released.
 - One-click capture: screenshots with a crop lightbox, recordings, capture flags, the page capture bridge, captures
   named after the site.
 - Ask Claude: an operator panel that drives the page with LLM tool calls.
-- Settings edited in MindAttic.Vault; the shared run menu deploying to `R:\MindAttic\Apps\MindAttic.Browser`.
+- Settings edited in MindAttic.Vault; the shared run menu deploying to `<Release folder>\MindAttic.Browser`.
 - Failures and unhandled exceptions recorded in MindAttic.Log.
 
 ### 2.2 Never in the product
@@ -226,7 +226,7 @@ The polish-and-release epic: the Browser is presented as a released 1.0 app.
 - **Uses:** MindAttic.Media.Capture.Wpf and .WebView2 (recording, naming, flags), MindAttic.Vault (settings),
   MindAttic.Components.Wpf (styles), MindAttic.Legion credentials (Ask Claude), MindAttic.Log (E5).
 - **Used by:** MindAttic.Web `capture.ps1`, `tickets view` and MindAttic.Media.Capture, which all start
-  `R:\MindAttic\Apps\MindAttic.Browser\Release\MindAttic.Browser.exe`.
+  `<Release folder>\MindAttic.Browser\MindAttic.Browser.exe`.
 
 ## 7. Release sequence
 1. **MS-70 — MindAttic.Browser 1.0: everyday capture browser** (active). Epics E5 Crash diagnostics (900) and E6 1.0
