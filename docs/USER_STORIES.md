@@ -101,3 +101,8 @@ _Nothing recorded yet._
 | M.BRWS-T78 | 2026-11-30 | feature | closed | Home page, search engine, capture folder, clipboard, crop and pinned toolbar options are edited in MindAttic.Vault and apply to the open window; an unreadable settings file is detected and the current settings kept | built: 9c9823e (M.BRWS-T23), b857d34 (T24), fcf93bf (T31) |
 | M.BRWS-T79 | 2026-11-30 | feature | closed | run.ps1 builds Debug and Release to R:\MindAttic\Apps\MindAttic.Browser and runs either | built: 23e80b0 (MAT-T301), e3a54cb (M.BRWS-T25) |
 | M.BRWS-T80 | 2026-11-30 | feature | closed | Redeploy asks a running copy to close, waits up to 30 s and keeps the old build if it is still recording; it refreshes the Vault settings manifest and repoints old shortcuts | built: 23e80b0 (MAT-T301), e3a54cb (M.BRWS-T25) |
+| M.BRWS-T81 | 2026-12-02 | fix | closed | RecordVisit stores url/title verbatim, so a secret-looking query param (e.g. a Google/Firebase apiKey) visited in-browser gets persisted to settings.json forever | b9101e4 |
+| M.BRWS-T82 | 2026-12-02 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| M.BRWS-T83 | 2026-12-02 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
+| M.BRWS-T84 | 2026-12-03 | chore | open | Commit the generated docs/CODE_LEDGER.md and regenerated USER_STORIES (MAT-T541) | — |
+| M.BRWS-T85 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
