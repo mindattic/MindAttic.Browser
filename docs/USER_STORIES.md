@@ -104,5 +104,5 @@ _Nothing recorded yet._
 | M.BRWS-T81 | 2026-12-02 | fix | closed | RecordVisit stores url/title verbatim, so a secret-looking query param (e.g. a Google/Firebase apiKey) visited in-browser gets persisted to settings.json forever | b9101e4 |
 | M.BRWS-T82 | 2026-12-02 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
 | M.BRWS-T83 | 2026-12-02 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
-| M.BRWS-T84 | 2026-12-03 | chore | open | Commit the generated docs/CODE_LEDGER.md and regenerated USER_STORIES (MAT-T541) | — |
-| M.BRWS-T85 | 2026-12-03 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
+| M.BRWS-T84 | 2026-12-03 | chore | closed | Commit the generated docs/CODE_LEDGER.md and regenerated USER_STORIES (MAT-T541) | 7f5b4d5 |
+| M.BRWS-T85 | 2026-12-03 | chore | closed | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | children done |
