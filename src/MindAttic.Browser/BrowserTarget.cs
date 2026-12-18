@@ -13,6 +13,13 @@ internal sealed record BrowserTarget(string Url, string? SiteFolder, string? Vir
     public const string Home = BrowserSettings.DefaultHomePage;
 
     /// <summary>
+    /// The WebView2 user data folder from --profile: a rooted path as given, a name under
+    /// %LOCALAPPDATA%\MindAttic\BrowserProfiles; null for the everyday profile. A separate profile runs its own
+    /// browser process beside an open MindAttic Browser, so automation gets its own remote-debugging port.
+    /// </summary>
+    public string? Profile { get; init; }
+
+    /// <summary>
     /// Parses the command line: the first plain argument is a URL, folder or .htm/.html file; --host overrides
     /// the virtual host name. Words consumed by -capture / -capture-config are skipped.
     /// </summary>
@@ -21,7 +28,7 @@ internal sealed record BrowserTarget(string Url, string? SiteFolder, string? Vir
     {
         directoryExists ??= Directory.Exists;
         fileExists ??= File.Exists;
-        string? target = null, host = null;
+        string? target = null, host = null, profile = null;
         for (var i = 0; i < args.Count; i++)
         {
             var a = args[i];
@@ -41,6 +48,11 @@ internal sealed record BrowserTarget(string Url, string? SiteFolder, string? Vir
                 host = a.Contains('=') ? a[(a.IndexOf('=') + 1)..] : i + 1 < args.Count ? args[++i] : null;
                 continue;
             }
+            if (a.StartsWith("--profile", StringComparison.OrdinalIgnoreCase))
+            {
+                profile = a.Contains('=') ? a[(a.IndexOf('=') + 1)..] : i + 1 < args.Count ? args[++i] : null;
+                continue;
+            }
             if (a.StartsWith('-')) continue;
             target ??= a;
         }
@@ -48,7 +60,7 @@ internal sealed record BrowserTarget(string Url, string? SiteFolder, string? Vir
         if (target is null)
         {
             var start = NormalizeUrl(home, searchUrl);
-            return new BrowserTarget(start, null, null, HostOf(start) ?? "MindAttic.Browser");
+            return new BrowserTarget(start, null, null, HostOf(start) ?? "MindAttic.Browser") { Profile = ProfileFolder(profile) };
         }
 
         if (directoryExists(target))
@@ -57,7 +69,7 @@ internal sealed record BrowserTarget(string Url, string? SiteFolder, string? Vir
             var name = Path.GetFileName(folder.TrimEnd('\\', '/'));
             var vhost = host ?? HostName(name);
             var index = new[] { "index.htm", "index.html" }.FirstOrDefault(f => fileExists(Path.Combine(folder, f))) ?? "";
-            return new BrowserTarget($"https://{vhost}/{index}", folder, vhost, SubjectName(folder, name));
+            return new BrowserTarget($"https://{vhost}/{index}", folder, vhost, SubjectName(folder, name)) { Profile = ProfileFolder(profile) };
         }
         if (fileExists(target) && Path.GetExtension(target).ToLowerInvariant() is ".htm" or ".html")
         {
@@ -65,11 +77,16 @@ internal sealed record BrowserTarget(string Url, string? SiteFolder, string? Vir
             var folder = Path.GetDirectoryName(full)!;
             var name = Path.GetFileName(folder);
             var vhost = host ?? HostName(name);
-            return new BrowserTarget($"https://{vhost}/{Uri.EscapeDataString(Path.GetFileName(full))}", folder, vhost, SubjectName(folder, name));
+            return new BrowserTarget($"https://{vhost}/{Uri.EscapeDataString(Path.GetFileName(full))}", folder, vhost, SubjectName(folder, name)) { Profile = ProfileFolder(profile) };
         }
         var url = NormalizeUrl(target, searchUrl);
-        return new BrowserTarget(url, null, null, HostOf(url) ?? "MindAttic.Browser");
+        return new BrowserTarget(url, null, null, HostOf(url) ?? "MindAttic.Browser") { Profile = ProfileFolder(profile) };
     }
+
+    private static string? ProfileFolder(string? profile) =>
+        string.IsNullOrWhiteSpace(profile) ? null
+        : Environment.ExpandEnvironmentVariables(profile) is var p && Path.IsPathRooted(p) ? Path.GetFullPath(p)
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "BrowserProfiles", profile);
 
     private static string? HostOf(string url) => Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Host.Length > 0 ? u.Host : null;
 

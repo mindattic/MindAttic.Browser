@@ -9,6 +9,7 @@ namespace MindAttic.Browser;
 /// <code>
 /// MindAttic.Browser.exe https://mindattic.com -capture video
 /// MindAttic.Browser.exe D:\Projects\MindAttic\MindAttic.Web\mindattic.com -capture screen 5
+/// MindAttic.Browser.exe https://mindattic.com --profile %LOCALAPPDATA%\MindAttic\TourGroup\browser
 /// </code>
 /// </summary>
 public partial class App : Application

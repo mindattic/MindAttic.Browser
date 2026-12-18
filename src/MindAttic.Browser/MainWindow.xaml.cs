@@ -99,7 +99,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Browser");
+            var profile = _target.Profile ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Browser");
             var env = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
             await Web.EnsureCoreWebView2Async(env);
         }
