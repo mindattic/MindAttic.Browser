@@ -110,8 +110,7 @@ public class FavoritesTests
             var store = new BrowserSettingsStore(new JsonSettingsStore<BrowserSettings>(dir));
             var s = store.Load();
             Assert.That((s.HomePage, s.CopyToClipboard, s.CropScreenshots), Is.EqualTo(("https://x.example/", true, true)));
-            s.Star("https://a.com/", "A", T0);
-            store.Save(s);
+            store.Change(s, c => { c.Star("https://a.com/", "A", T0); return true; });
             var text = File.ReadAllText(store.FilePath);
             Assert.That(text, Does.Contain("futureKey").And.Contain("https://a.com/"));
             Assert.That(store.Load().IsFavorite("https://a.com/"), Is.True);

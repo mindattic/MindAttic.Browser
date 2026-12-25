@@ -94,6 +94,7 @@ The capture folder defaults to `R:\MindAttic\Media\Capture` (a saved `R:\MindAtt
 MindAttic.Browser/
   src/MindAttic.Browser/        the WPF app: MainWindow, CropWindow, HistoryWindow, clipboard, the Ask Claude operator
   src/MindAttic.Browser.Core/   the model without a UI: settings, favorites, history, targets, file names, crop geometry
+  src/MindAttic.Browser.UiHost/ the backend of the coming Electron app: that model over a local socket
   tests/MindAttic.Browser.Tests NUnit: targets, search, favorites, settings round-trip, file names, crop geometry
   run.ps1, run.bat              the run menu: Redeploy to <Release folder>\MindAttic.Browser, Run Debug, Run Release
   docs/images/                  README screenshots

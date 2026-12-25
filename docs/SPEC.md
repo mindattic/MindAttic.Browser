@@ -247,9 +247,10 @@ the WPF Browser. The browsed page is an Electron `WebContentsView` (own session 
 sandboxed, no preload, no Node) in place of WebView2, and is never given `window.mindattic`. Settings stay in
 MindAttic.Vault. The WPF Browser runs beside it until the parity sign-off and is then deleted (MAT-T732, F7.7). The
 port follows `mindattic-agent-standard/docs/ELECTRON-STANDARD.md`. Built so far:
-`MindAttic.Browser.Core` with the settings, target, capture-file and crop logic (M.BRWS-T92), and the
-`src/MindAttic.Browser.Electron` scaffold with a sandboxed page view on a fixed start page, no UiHost yet
-(M.BRWS-T109).
+`MindAttic.Browser.Core` with the settings, target, capture-file and crop logic (M.BRWS-T92), the
+`src/MindAttic.Browser.Electron` scaffold with a sandboxed page view on a fixed start page (M.BRWS-T109), and
+`MindAttic.Browser.UiHost` with the state and methods of `docs/electron/CONTRACT.md` (M.BRWS-T103), which the scaffold
+doesn't connect to yet. The WPF Browser and UiHost share one settings file and keep each other's changes.
 
 #### F7.1 Headless browser model and UiHost — M.BRWS-T90
 The settings, favorites, history, capture-file and operator logic run without WPF or WebView2.

@@ -161,13 +161,66 @@ public class LampSettingsTests
         var m = SettingsManifestBuilder.Build<BrowserSettings>();
         Assert.That(m.Fields.Select(f => f.Property), Is.EquivalentTo(new[] { "homePage", "searchUrl", "captureFolder", "copyToClipboard", "cropScreenshots", "pinnedActions" }));
         var running = Store().Load();
-        running.RecordVisit("https://a.example/", "A", DateTimeOffset.Now);
-        Store().Save(running);
+        Visit(Store(), running, "https://a.example/");
         EditInVault(running, s => s.HomePage = "https://b.example/");
         Assert.That(running.History, Has.Count.EqualTo(1));
-        Store().Save(running);
+        new JsonSettingsStore<BrowserSettings>(dir).Update(s => s.SearchUrl = "https://c.example/?q={query}");
+        Visit(Store(), running, "https://d.example/");
         var reread = Store().Load();
-        Assert.That((reread.HomePage, reread.History.Count), Is.EqualTo(("https://b.example/", 1)), "the browser's next save keeps Vault's edit");
+        Assert.That((reread.HomePage, reread.SearchUrl, reread.History.Count), Is.EqualTo(("https://b.example/", "https://c.example/?q={query}", 2)),
+            "the browser's next save keeps Vault's edits, the one it hasn't seen yet included");
+    }
+
+    private static Exception? Visit(BrowserSettingsStore store, BrowserSettings settings, string url)
+    {
+        var now = DateTimeOffset.Now;
+        return store.Change(settings, s => { s.RecordVisit(url, url, now); return true; }).Error;
+    }
+
+    [Test]
+    public void TwoProcessesKeepEachOthersVisitsStarsAndClears()
+    {
+        var (wpfStore, hostStore) = (Store(), Store());
+        var (wpf, host) = (wpfStore.Load(), hostStore.Load());
+        Visit(wpfStore, wpf, "https://wpf.example/");
+        Visit(hostStore, host, "https://host.example/");
+        var now = DateTimeOffset.Now;
+        wpfStore.Change(wpf, s => { s.Star("https://star.example/", "Star", now); return true; });
+        Assert.That(wpf.History.Select(h => h.Url), Is.EqualTo(new[] { "https://wpf.example/", "https://host.example/" }));
+
+        Assert.That(hostStore.Change(host, s => s.FlushNextHistoryBucket(now)).Value.Count, Is.EqualTo(2));
+        Assert.That(host.IsFavorite("https://star.example/"), Is.True);
+        Visit(wpfStore, wpf, "https://later.example/");
+        Assert.That(Store().Load().History.Select(h => h.Url), Is.EqualTo(new[] { "https://later.example/" }), "what the other cleared stays cleared");
+    }
+
+    [Test]
+    public void AFileThatCannotBeParsedIsNotWrittenOver_AndTheChangeIsMadeOnceItCan()
+    {
+        var store = Store();
+        var running = store.Load();
+        WriteToday("""{ "homePage": "https://x.example/", """);
+        Assert.That(Visit(store, running, "https://a.example/"), Is.InstanceOf<IOException>());
+        Assert.That(File.ReadAllText(store.FilePath), Is.EqualTo("""{ "homePage": "https://x.example/", """));
+        Assert.That((running.History.Count, store.HasUnsaved), Is.EqualTo((1, true)));
+
+        WriteToday("""{ "homePage": "https://x.example/", "futureKey": 42 }""");
+        Assert.That(Visit(store, running, "https://b.example/"), Is.Null);
+        Assert.That(running.History.Select(h => h.Url), Is.EqualTo(new[] { "https://a.example/", "https://b.example/" }));
+        Assert.That((running.HomePage, store.HasUnsaved), Is.EqualTo(("https://x.example/", false)));
+        Assert.That(File.ReadAllText(store.FilePath), Does.Contain("futureKey"));
+    }
+
+    [Test]
+    public void ATitleIsSavedWithTheNextChange()
+    {
+        var store = Store();
+        var running = store.Load();
+        Visit(store, running, "https://a.example/");
+        Assert.That(store.UpdateTitle(running, "https://a.example/", "A page"), Is.True);
+        Assert.That(Store().Load().History[0].Title, Is.EqualTo("https://a.example/"));
+        Visit(store, running, "https://b.example/");
+        Assert.That(Store().Load().History[0].Title, Is.EqualTo("A page"));
     }
 
     [Test]

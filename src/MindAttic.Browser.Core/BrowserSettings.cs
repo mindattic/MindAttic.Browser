@@ -63,6 +63,13 @@ public sealed class BrowserSettings
         Help = "Cog actions that also get their own toolbar button: screenshot, record, autowebnav.")]
     public List<string> PinnedActions { get; set; } = ["screenshot", "record", "autowebnav"];
 
+    /// <summary>Gives the action its own toolbar button, or takes it away.</summary>
+    public void SetPinned(string id, bool pinned)
+    {
+        if (!pinned) PinnedActions.Remove(id);
+        else if (!PinnedActions.Contains(id)) PinnedActions.Add(id);
+    }
+
     /// <summary>Keys written by a newer version survive a save.</summary>
     [JsonExtensionData]
     [SettingIgnore]
@@ -207,6 +214,10 @@ public sealed class HistoryEntry
     public string Title { get; set; } = "";
     public string Url { get; set; } = "";
     public DateTimeOffset VisitedAt { get; set; }
+
+    /// <summary>Keys written by a newer version survive a save.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
 public sealed class Favorite
@@ -215,57 +226,184 @@ public sealed class Favorite
     public string Url { get; set; } = "";
     public DateTimeOffset AddedAt { get; set; }
     public DateTimeOffset? RemovedAt { get; set; }
+
+    /// <summary>Keys written by a newer version survive a save.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
-/// <summary>Loads and saves <see cref="BrowserSettings"/> via MindAttic.Vault.</summary>
+/// <summary>
+/// What <see cref="BrowserSettingsStore.Change{T}"/> did. <paramref name="Value"/> is what the change returned.
+/// <paramref name="SettingsRefreshed"/> says a setting edited elsewhere (MindAttic.Vault.Desktop, the other app) came in
+/// with it. <paramref name="Error"/> is why the file wasn't written; the change then holds in memory and is made on the
+/// file by the next one that can be saved.
+/// </summary>
+public sealed record SettingsChange<T>(T Value, bool SettingsRefreshed, Exception? Error);
+
+/// <summary>
+/// Loads and changes <see cref="BrowserSettings"/> via MindAttic.Vault. Several processes share the file (the WPF
+/// Browser's windows and MindAttic.Browser.UiHost), so nothing is saved from memory: <see cref="Change{T}"/> makes each
+/// change on the file as it is then, under a lock they all take, and copies the result back (M.BRWS-T103). Not
+/// thread-safe: the WPF app calls it on the UI thread, the UiHost under its own gate.
+/// </summary>
 public sealed class BrowserSettingsStore(JsonSettingsStore<BrowserSettings> store)
 {
     public const string AppBucket = "MindAttic.Browser";
+
+    /// <summary>How often a file being replaced or written right now is read again, and the wait between.</summary>
+    private const int ReadAttempts = 6;
+    private static readonly TimeSpan ReadRetryDelay = TimeSpan.FromMilliseconds(20);
+
+    // Changes that couldn't be saved, and titles that wait for the next save: made again on the file by the next Change.
+    private readonly List<Action<BrowserSettings>> _unsaved = [];
+    private readonly Dictionary<(string Url, DateTimeOffset VisitedAt), string> _titles = [];
 
     public BrowserSettingsStore() : this(JsonSettingsStore<BrowserSettings>.ForApp(AppBucket)) { }
 
     public string FilePath => store.FilePath;
 
-    /// <summary>First start seeds the defaults and writes the manifest MindAttic.Vault.Desktop renders.</summary>
+    public string Directory => store.Directory;
+
+    /// <summary>First start seeds the defaults and writes the manifest MindAttic.Vault.Desktop renders. A file that
+    /// can't be read gives the defaults too, and is left as it is.</summary>
     public BrowserSettings Load()
-    {
-        var settings = store.LoadOrSeed();
-        UpgradeOldDefaults(settings);
-        _knownStamp = Stamp();
-        return settings;
-    }
-
-    // The file's write time and size as of this window's last load, refresh or save. A different stamp at save
-    // time means MindAttic.Vault.Desktop (or a hand edit) wrote the file since, and the watcher's debounce hasn't
-    // absorbed it yet.
-    private (DateTime, long)? _knownStamp;
-
-    private (DateTime, long)? Stamp()
     {
         try
         {
-            var info = new FileInfo(store.FilePath);
-            return info.Exists ? (info.LastWriteTimeUtc, info.Length) : null;
+            using var fileLock = SettingsFileLock.Acquire(FilePath);
+            return LoadOrSeed();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return null;
+            return LoadOrSeed(); // a folder that can't be written still starts
+        }
+    }
+
+    private BrowserSettings LoadOrSeed()
+    {
+        // Read first: it waits out a file that is being replaced, so only one that really is missing gets seeded.
+        var saved = Read().Settings;
+        var seeded = store.LoadOrSeed();
+        UpgradeOldDefaults(seeded);
+        return saved ?? seeded;
+    }
+
+    /// <summary>
+    /// Makes <paramref name="change"/> on the settings as the file has them now, saves them, and copies them into
+    /// <paramref name="target"/>: what another process saved is kept, and what it removed stays removed. A file that
+    /// can't be read or parsed is never written over. The change may run more than once, so it does nothing but alter
+    /// the settings it is given, and says what they should become ("star this page", not "toggle the star").
+    /// </summary>
+    public SettingsChange<T> Change<T>(BrowserSettings target, Func<BrowserSettings, T> change)
+    {
+        try
+        {
+            using var fileLock = SettingsFileLock.Acquire(FilePath);
+            for (var attempt = 1; ; attempt++)
+            {
+                var (saved, stamp, problem) = Read();
+                if (problem is not null) throw new IOException($"{FilePath} can't be read, so it was left as it is ({problem.Message})", problem);
+
+                BrowserSettings current;
+                if (saved is null)
+                {
+                    // No file, or an empty one: memory has everything, the unsaved changes included.
+                    current = new BrowserSettings();
+                    CopyInto(current, target);
+                }
+                else
+                {
+                    current = saved;
+                    MakeUnsavedChanges(current);
+                }
+                var refreshed = !SameSettings(target, current);
+                var value = change(current);
+
+                // MindAttic.Vault.Desktop and a hand edit don't take the lock: start over if one wrote meanwhile.
+                if (Stamp() != stamp && attempt < ReadAttempts) continue;
+                store.Save(current);
+                _unsaved.Clear();
+                _titles.Clear();
+                CopyInto(target, current);
+                return new SettingsChange<T>(value, refreshed, null);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _unsaved.Add(s => change(s));
+            return new SettingsChange<T>(change(target), false, ex);
         }
     }
 
     /// <summary>
-    /// Pulls in a settings edit written since this window last read or wrote the file, so a save made before the
-    /// watcher's debounce fires can't overwrite it. Call before changing a setting in memory too, so the change
-    /// lands on top of the external edit rather than being lost to it. Returns true when anything changed.
+    /// Gives the newest visit to <paramref name="url"/> its title, which commonly arrives after the visit was recorded.
+    /// It is saved with the next <see cref="Change{T}"/>, as a page can change its title many times a minute. False when
+    /// there is no such visit or it has that title.
     /// </summary>
-    public bool SyncFromDisk(BrowserSettings target)
+    public bool UpdateTitle(BrowserSettings target, string url, string title)
     {
-        var stamp = Stamp();
-        if (stamp is null || stamp == _knownStamp) return false;
-        return RefreshSettingsInto(target);
+        var safeUrl = BrowserSettings.RedactSecrets(url);
+        var safeTitle = BrowserSettings.RedactSecrets(title);
+        if (target.History.LastOrDefault(h => h.Url == safeUrl) is not { } entry || entry.Title == safeTitle) return false;
+        entry.Title = safeTitle;
+        _titles[(entry.Url, entry.VisitedAt)] = safeTitle;
+        return true;
     }
 
-    public string Directory => store.Directory;
+    /// <summary>True while a change or a title still has to be saved.</summary>
+    public bool HasUnsaved => _unsaved.Count > 0 || _titles.Count > 0;
+
+    private void MakeUnsavedChanges(BrowserSettings settings)
+    {
+        foreach (var change in _unsaved) change(settings);
+        foreach (var ((url, visitedAt), title) in _titles)
+            if (settings.History.FindLast(h => h.Url == url && h.VisitedAt == visitedAt) is { } entry) entry.Title = title;
+    }
+
+    /// <summary>The file's write time and size; null when there is no file.</summary>
+    private (DateTime, long)? Stamp()
+    {
+        var info = new FileInfo(store.FilePath);
+        return info.Exists ? (info.LastWriteTimeUtc, info.Length) : null;
+    }
+
+    /// <summary>
+    /// What the file holds, with the stamp it had then. No settings and no problem means there is no file or nothing in
+    /// it; a problem means there is something that can't be read or parsed. Either is looked at a few times first, since
+    /// a file being swapped or saved by an editor looks like that for a moment.
+    /// </summary>
+    private (BrowserSettings? Settings, (DateTime, long)? Stamp, Exception? Problem) Read()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            (DateTime, long)? stamp = null;
+            Exception? problem = null;
+            try
+            {
+                stamp = Stamp();
+                if (stamp is { Item2: > 1 })
+                {
+                    var saved = store.LoadStrict();
+                    // LoadStrict gives the defaults for a file that has just gone, so only an unchanged one counts.
+                    if (Stamp() == stamp)
+                    {
+                        saved.Favorites ??= [];
+                        saved.History ??= [];
+                        saved.PinnedActions ??= [];
+                        UpgradeOldDefaults(saved);
+                        return (saved, stamp, null);
+                    }
+                    problem = new IOException("another program keeps writing it");
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                problem = ex;
+            }
+            if (attempt == ReadAttempts) return (null, stamp, problem);
+            Thread.Sleep(ReadRetryDelay);
+        }
+    }
 
     /// <summary>A capture folder still on the old default follows the default to its Media root; a custom one is kept.</summary>
     private static void UpgradeOldDefaults(BrowserSettings settings)
@@ -275,40 +413,43 @@ public sealed class BrowserSettingsStore(JsonSettingsStore<BrowserSettings> stor
     }
 
     /// <summary>
-    /// Copies the setting fields (not favorites or history, which this window owns) from the file into
-    /// <paramref name="target"/>, so an edit saved in MindAttic.Vault.Desktop survives the browser's next save.
-    /// Returns true when anything changed.
+    /// Copies what the file holds into <paramref name="target"/>: an edit saved in MindAttic.Vault.Desktop, and the
+    /// visits and favorites another process saved. Returns true when a setting changed; favorites and history don't
+    /// count. A file that can't be read or parsed (mid-edit, a typo in a hand edit) and a missing or empty one change
+    /// nothing (M.BRWS-T31).
     /// </summary>
     public bool RefreshSettingsInto(BrowserSettings target)
     {
-        // A file that can't be read or parsed (mid-edit, a typo in a hand edit) fails TryLoad explicitly
-        // (MindAttic.Vault 8.0.0, M.BRWS-T31): keep the current settings rather than copying in defaults, which
-        // would reset every setting and the next history save would write the reset to disk. A missing or empty
-        // file (TryLoad's success-with-defaults cases, e.g. a hand edit mid-truncate) is skipped the same way.
-        var stamp = Stamp();
-        if (stamp is null || stamp.Value.Item2 == 0 || !store.TryLoad(out var saved)) return false;
-        _knownStamp = stamp;
-        UpgradeOldDefaults(saved);
-        var changed = target.HomePage != saved.HomePage || target.SearchUrl != saved.SearchUrl || target.CaptureFolder != saved.CaptureFolder
-                      || target.CopyToClipboard != saved.CopyToClipboard || target.CropScreenshots != saved.CropScreenshots
-                      || !target.PinnedActions.SequenceEqual(saved.PinnedActions);
-        target.HomePage = saved.HomePage;
-        target.SearchUrl = saved.SearchUrl;
-        target.CaptureFolder = saved.CaptureFolder;
-        target.CopyToClipboard = saved.CopyToClipboard;
-        target.CropScreenshots = saved.CropScreenshots;
-        // In place: the open window's cog menu holds a delegate bound to this list instance (M.BRWS-T24).
-        target.PinnedActions.Clear();
-        target.PinnedActions.AddRange(saved.PinnedActions);
+        if (Read().Settings is not { } saved) return false;
+        MakeUnsavedChanges(saved);
+        var changed = !SameSettings(target, saved);
+        CopyInto(target, saved);
         return changed;
     }
 
-    /// <summary>Saves <paramref name="settings"/>, first absorbing any settings edit written to the file since this
-    /// window last read or wrote it (M.BRWS-T30), so a history/favorites save never reverts a Vault edit.</summary>
-    public void Save(BrowserSettings settings)
+    private static bool SameSettings(BrowserSettings a, BrowserSettings b) =>
+        a.HomePage == b.HomePage && a.SearchUrl == b.SearchUrl && a.CaptureFolder == b.CaptureFolder
+        && a.CopyToClipboard == b.CopyToClipboard && a.CropScreenshots == b.CropScreenshots
+        && a.PinnedActions.SequenceEqual(b.PinnedActions);
+
+    /// <summary>The lists are filled in place: the open window's cog menu holds a delegate bound to the PinnedActions
+    /// instance (M.BRWS-T24).</summary>
+    private static void CopyInto(BrowserSettings target, BrowserSettings source)
     {
-        SyncFromDisk(settings);
-        store.Save(settings);
-        _knownStamp = Stamp();
+        target.HomePage = source.HomePage;
+        target.SearchUrl = source.SearchUrl;
+        target.CaptureFolder = source.CaptureFolder;
+        target.CopyToClipboard = source.CopyToClipboard;
+        target.CropScreenshots = source.CropScreenshots;
+        target.Extra = source.Extra;
+        Fill(target.PinnedActions, source.PinnedActions);
+        Fill(target.Favorites, source.Favorites);
+        Fill(target.History, source.History);
+    }
+
+    private static void Fill<T>(List<T> target, List<T> source)
+    {
+        target.Clear();
+        target.AddRange(source);
     }
 }

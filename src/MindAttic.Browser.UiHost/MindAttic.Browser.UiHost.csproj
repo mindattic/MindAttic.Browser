@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The Electron app's backend: a console process that serves the browser's model (MindAttic.Browser.Core) to it over
+       a loopback socket. Methods and state: docs/electron/CONTRACT.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>MindAttic.Browser.UiHost</AssemblyName>
+    <RootNamespace>MindAttic.Browser.UiHost</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- HOUSE-LAW-1: whole-number versions only; bump the major. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- From C:\LocalNuGet (see NuGet.config), packed from MindAttic.Components. -->
+    <PackageReference Include="MindAttic.Components.Electron.Host" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MindAttic.Browser.Core\MindAttic.Browser.Core.csproj" />
+  </ItemGroup>
+
+</Project>

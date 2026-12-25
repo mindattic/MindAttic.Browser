@@ -135,16 +135,13 @@ public partial class MainWindow : Window
             Title = string.IsNullOrWhiteSpace(core.DocumentTitle) ? "MindAttic Browser" : $"{core.DocumentTitle} — MindAttic Browser";
             // The title commonly arrives after NavigationCompleted already recorded the visit
             // with a blank/stale one — patch the newest entry for this URL instead of leaving it wrong.
-            // RecordVisit redacted the stored Url, so match against that same redaction (M.BRWS-T81).
-            if (!string.IsNullOrWhiteSpace(core.DocumentTitle) &&
-                Settings.History.LastOrDefault(h => h.Url == BrowserSettings.RedactSecrets(core.Source)) is { } entry)
-                entry.Title = BrowserSettings.RedactSecrets(core.DocumentTitle);
+            if (!string.IsNullOrWhiteSpace(core.DocumentTitle)) App.SettingsStore.UpdateTitle(Settings, core.Source, core.DocumentTitle);
         };
         core.NavigationCompleted += (_, e) =>
         {
             if (!e.IsSuccess) { Status.Text = $"Could not load {core.Source} ({e.WebErrorStatus})."; return; }
-            Settings.RecordVisit(core.Source, core.DocumentTitle, DateTimeOffset.Now);
-            SaveSettings();
+            var (url, title, now) = (core.Source, core.DocumentTitle, DateTimeOffset.Now);
+            ChangeSettings(s => s.RecordVisit(url, title, now));
         };
         AddressBar.Attach(core);
         core.Navigate(_target.Url);
@@ -314,9 +311,9 @@ public partial class MainWindow : Window
     private void OnToggleStar(object sender, RoutedEventArgs e)
     {
         if (CurrentUrl is not { } url) return;
-        if (Settings.IsFavorite(url)) { Settings.Unstar(url, DateTimeOffset.Now); Log.Information("Unstarred {Url}", url); }
-        else { Settings.Star(url, Web.CoreWebView2?.DocumentTitle, DateTimeOffset.Now); Log.Information("Starred {Url}", url); }
-        SaveSettings();
+        var (title, now) = (Web.CoreWebView2?.DocumentTitle, DateTimeOffset.Now);
+        if (Settings.IsFavorite(url)) { ChangeSettings(s => s.Unstar(url, now)); Log.Information("Unstarred {Url}", url); }
+        else { ChangeSettings(s => s.Star(url, title, now)); Log.Information("Starred {Url}", url); }
         UpdateStar();
     }
 
@@ -380,7 +377,7 @@ public partial class MainWindow : Window
     {
         if (_historyWindow is null)
         {
-            _historyWindow = new HistoryWindow(Settings, SaveSettings, Navigate, this);
+            _historyWindow = new HistoryWindow(Settings, now => ChangeSettings(s => s.FlushNextHistoryBucket(now)), Navigate, this);
             _historyWindow.Closed += (_, _) => _historyWindow = null;
             _historyWindow.Show();
         }
@@ -403,10 +400,8 @@ public partial class MainWindow : Window
 
     private void TogglePinned(string id)
     {
-        // Pull in a not-yet-absorbed Vault edit first so the toggle lands on top of it rather than reverting it.
-        SyncSettingsFromDisk();
-        if (!Settings.PinnedActions.Remove(id)) Settings.PinnedActions.Add(id);
-        SaveSettings();
+        var pin = !Settings.PinnedActions.Contains(id);
+        ChangeSettings(s => s.SetPinned(id, pin));
         // After the dropdown rebuilds the pinned buttons, so a freshly pinned Record shows the live state.
         Dispatcher.BeginInvoke(UpdateCaptureState);
     }
@@ -419,25 +414,24 @@ public partial class MainWindow : Window
             ? "Opened MindAttic Vault. Saved changes apply here automatically."
             : $"MindAttic Vault isn't installed; edit {App.SettingsStore.FilePath} instead.";
 
-    private void SyncSettingsFromDisk()
-    {
-        if (!App.SettingsStore.SyncFromDisk(Settings)) return;
-        AddressBar.SearchUrlTemplate = Settings.SearchUrl;
-        _cogMenu.RefreshPinned();
-    }
+    private void ChangeSettings(Action<BrowserSettings> change) =>
+        ChangeSettings<object?>(s => { change(s); return null; });
 
-    private void SaveSettings()
+    /// <summary>Makes a change on the settings file and in <see cref="Settings"/>. A Vault edit the watcher's debounce
+    /// hasn't brought in yet comes in with it.</summary>
+    private T ChangeSettings<T>(Func<BrowserSettings, T> change)
     {
-        try
+        var result = App.SettingsStore.Change(Settings, change);
+        if (result.SettingsRefreshed)
         {
-            // A Vault edit written within the watcher's debounce would otherwise be overwritten by this save.
-            SyncSettingsFromDisk();
-            App.SettingsStore.Save(Settings);
+            AddressBar.SearchUrlTemplate = Settings.SearchUrl;
+            _cogMenu.RefreshPinned();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        if (result.Error is { } ex)
         {
             Status.Text = $"Could not save settings: {ex.Message}";
             Log.Warning(ex, "Could not save settings");
         }
+        return result.Value;
     }
 }

@@ -44,6 +44,8 @@ deployed.
 - `src/MindAttic.Browser` — the WPF app, `net10.0-windows10.0.19041.0`, version 1.0.0.
 - `src/MindAttic.Browser.Core` — the model without a UI, plain `net10.0`: `BrowserSettings` and its store,
   `BrowserTarget`, `CaptureFiles`, `CropMath`, `BrowserLog`. Same `MindAttic.Browser` namespace as the app.
+- `src/MindAttic.Browser.UiHost` — the Electron app's backend, `net10.0` console: serves that model over the kit's
+  socket (`docs/electron/CONTRACT.md`).
 - `tests/MindAttic.Browser.Tests` — NUnit.
 - `run.ps1` / `run.bat` — the shared run menu; Redeploy builds Release self-contained to
   `<Release folder>\MindAttic.Browser` (`R:\Apps\MindAttic.Browser` here).

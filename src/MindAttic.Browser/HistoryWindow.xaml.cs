@@ -14,13 +14,14 @@ public partial class HistoryWindow : Window
     private static readonly Serilog.ILogger Log = BrowserLog.For("HistoryWindow");
 
     private readonly BrowserSettings _settings;
-    private readonly Action _save;
+    private readonly Func<DateTimeOffset, (int Count, string Label)> _flush;
     private readonly Action<string> _navigate;
 
-    public HistoryWindow(BrowserSettings settings, Action save, Action<string> navigate, Window owner)
+    /// <param name="flush">Clears the next bucket (<see cref="BrowserSettings.FlushNextHistoryBucket"/>) and saves.</param>
+    public HistoryWindow(BrowserSettings settings, Func<DateTimeOffset, (int Count, string Label)> flush, Action<string> navigate, Window owner)
     {
         _settings = settings;
-        _save = save;
+        _flush = flush;
         _navigate = navigate;
         InitializeComponent();
         Owner = owner;
@@ -57,8 +58,7 @@ public partial class HistoryWindow : Window
 
     private void FlushNewest()
     {
-        var (count, label) = _settings.FlushNextHistoryBucket(DateTimeOffset.Now);
-        _save();
+        var (count, label) = _flush(DateTimeOffset.Now);
         Refresh();
         FlushStatus.Text = count == 0
             ? "History is already empty."

@@ -22,6 +22,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="MindAttic.Browser" />
     <InternalsVisibleTo Include="MindAttic.Browser.Tests" />
+    <InternalsVisibleTo Include="MindAttic.Browser.UiHost" />
   </ItemGroup>
 
 </Project>
