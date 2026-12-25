@@ -38,12 +38,14 @@ deployed.
      ├─ Media.Capture.Wpf / .WebView2 ──> video, -capture flags
      ├─ BrowserTarget.Parse ──> URL | search | https://<site>.local/
      ├─ HistoryWindow, favorites
-     └─ AutoWebNavWindow ──> Operator/WebNavOperatorService (LLM tool calling over the page)
+     └─ AutoWebNavWindow ──> Core: Operator/WebNavOperatorService (LLM tool calling over the page)
 ```
 ### 4.1 Projects
 - `src/MindAttic.Browser` — the WPF app, `net10.0-windows10.0.19041.0`, version 1.0.0.
 - `src/MindAttic.Browser.Core` — the model without a UI, plain `net10.0`: `BrowserSettings` and its store,
-  `BrowserTarget`, `CaptureFiles`, `CropMath`, `BrowserLog`. Same `MindAttic.Browser` namespace as the app.
+  `BrowserTarget`, `CaptureFiles`, `CropMath`, `BrowserLog`, and the Ask Claude operator (`Operator/`), which
+  reaches a page only through AutoWebNav's `IBrowserSurface`; the WPF app supplies the WebView2 one. Same
+  `MindAttic.Browser` namespace as the app.
 - `src/MindAttic.Browser.UiHost` — the Electron app's backend, `net10.0` console: serves that model over the kit's
   socket (`docs/electron/CONTRACT.md`).
 - `tests/MindAttic.Browser.Tests` — NUnit.

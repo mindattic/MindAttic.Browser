@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The browser's model without a UI: settings, favorites, history, targets, capture file names and crop geometry.
-       Plain net10.0, so the WPF app and the headless UiHost share it; no WPF, WinForms or WebView2 reference here. -->
+  <!-- The browser's model without a UI: settings, favorites, history, targets, capture file names, crop geometry and
+       the Ask Claude operator. Plain net10.0, so the WPF app and the headless UiHost share it; no WPF,
+       WinForms or WebView2 reference here. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>MindAttic.Browser.Core</AssemblyName>
@@ -17,6 +18,11 @@
     <PackageReference Include="MindAttic.Media.Capture" Version="1.0.0" />
     <PackageReference Include="MindAttic.Vault" Version="8.0.0" />
     <PackageReference Include="MindAttic.Log" Version="3.0.0" />
+    <!-- AutoWebNav: IBrowserSurface, the seam the operator drives a page through; it has no WebView2 dependency
+         (AutoWebNav.WebView2 does, and stays in the WPF app). MindAttic.Legion: the shared Claude API credential
+         store (MindAtticCredentialStore), reused instead of asking the user to set up a key twice. -->
+    <PackageReference Include="AutoWebNav" Version="4.0.0" />
+    <PackageReference Include="MindAttic.Legion" Version="26.0.0" />
   </ItemGroup>
 
   <ItemGroup>

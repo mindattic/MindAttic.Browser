@@ -21,17 +21,14 @@
     <PackageReference Include="MindAttic.Components.Wpf" Version="19.0.0" />
     <PackageReference Include="MindAttic.Vault" Version="8.0.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
-    <!-- AutoWebNav: the browser-automation toolkit (IBrowserSurface, WebView2BrowserSurface) the
-         "Ask Claude" chat agent drives the live page through. MindAttic.Legion: shared Claude API
-         credential store (MindAtticCredentialStore), reused instead of asking the user to set up
-         a key twice. -->
-    <PackageReference Include="AutoWebNav" Version="4.0.0" />
+    <!-- WebView2BrowserSurface: how the "Ask Claude" operator in Core drives this app's live page. Keep its version
+         in step with Core's AutoWebNav. -->
     <PackageReference Include="AutoWebNav.WebView2" Version="4.0.0" />
-    <PackageReference Include="MindAttic.Legion" Version="26.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The model: settings, targets, capture file names, crop geometry and the log setup (MindAttic.Log). -->
+    <!-- The model: settings, targets, capture file names, crop geometry, the log setup (MindAttic.Log) and the
+         Ask Claude operator (AutoWebNav, MindAttic.Legion). -->
     <ProjectReference Include="..\MindAttic.Browser.Core\MindAttic.Browser.Core.csproj" />
   </ItemGroup>
 

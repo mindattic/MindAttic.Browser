@@ -41,25 +41,25 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `src/MindAttic.Browser/HistoryWindow.xaml.cs` | accounted | M.BRWS-T10 | history | M.BRWS-T10 M.BRWS-T12 |
 | `src/MindAttic.Browser/MainWindow.xaml` | accounted | M.BRWS-T53 | assigned |  |
 | `src/MindAttic.Browser/MainWindow.xaml.cs` | accounted | M.BRWS-T10 | history | M.BRWS-T10 M.BRWS-T39 M.BRWS-T35 M.BRWS-T13 M.BRWS-T12 |
-| `src/MindAttic.Browser/Operator/AnthropicToolCallingLlm.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/AnthropicToolClient.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/IToolCallingLlm.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/IWebNavTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/KeyPoolFailover.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/OperatorEvent.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/CheckCheckboxTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/ChooseOptionTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/ClickTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/NavigateTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/PressEnterTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/ReadPageTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/SearchTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/SelectDropdownTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/SetFieldTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/UploadFileTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/Tools/WaitTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/WebNavOperatorService.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/Operator/WebNavToolRegistry.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/AnthropicToolCallingLlm.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/AnthropicToolClient.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/IToolCallingLlm.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/IWebNavTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/KeyPoolFailover.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/OperatorEvent.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/CheckCheckboxTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/ChooseOptionTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/ClickTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/NavigateTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/PressEnterTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/ReadPageTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/SearchTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/SelectDropdownTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/SetFieldTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/UploadFileTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/Tools/WaitTool.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/WebNavOperatorService.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
+| `src/MindAttic.Browser.Core/Operator/WebNavToolRegistry.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
 | `tests/MindAttic.Browser.Tests/BrowserLogTests.cs` | accounted | M.BRWS-T10 | history | M.BRWS-T10 |
 | `tests/MindAttic.Browser.Tests/BrowserTests.cs` | accounted | M.BRWS-T12 | history | M.BRWS-T12 |
 | `tests/MindAttic.Browser.Tests/LampSettingsTests.cs` | accounted | M.BRWS-T42 | history | M.BRWS-T42 |
