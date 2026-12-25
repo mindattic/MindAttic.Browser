@@ -1,7 +1,10 @@
 import { createApp } from "@mindattic/electron-main";
+import { app } from "electron";
 import { PAGE_VIEW } from "../pageView";
-import { guardPageNavigation, PAGE_PARTITION } from "./pageGuard";
+import { guardPageNavigation, LOCAL_SITE, PAGE_PARTITION, refuseClientCertificates } from "./pageGuard";
+import { openPopups } from "./popups";
 import { useProfileFolder } from "./profileFolder";
+import { serveSite } from "./siteHost";
 import { linkUiHost } from "./uiHostLink";
 import { recordVisits } from "./visits";
 
@@ -9,11 +12,23 @@ import { recordVisits } from "./visits";
 const START_PAGE = "https://mindattic.com/";
 
 useProfileFolder();
-guardPageNavigation((protocol) => {
-  void starting.then((kit) => {
-    kit?.logger.forCategory("page")("warn", `The page was kept from opening an address of a kind not allowed here (${protocol}).`);
-  });
+const warn = (message: string): void => {
+  void starting.then((kit) => kit?.logger.forCategory("page")("warn", message));
+};
+const refusedAddress = (protocol: string): void => {
+  warn(`The page was kept from opening an address of a kind not allowed here (${protocol}).`);
+};
+guardPageNavigation(refusedAddress);
+refuseClientCertificates(() => {
+  warn("A site asked for a client certificate; none was sent.");
 });
+// Before createApp, whose window and page come after its own wait for the same event.
+if (LOCAL_SITE) {
+  const site = LOCAL_SITE;
+  void app.whenReady().then(() => {
+    serveSite(site, PAGE_PARTITION);
+  });
+}
 
 // The page shows any site on the web. The kit gives its view no preload, the sandbox, context isolation, no Node, and
 // no permission that isn't named here; Electron refuses a bad certificate unless a "certificate-error" handler accepts
@@ -24,8 +39,8 @@ const starting = createApp({
   logName: "MindAttic.Browser",
   // The WPF MainWindow's numbers.
   window: { width: 1600, height: 900, minWidth: 560, minHeight: 320 },
-  // New windows are refused until popups are built (M.BRWS-T115).
-  browsers: { [PAGE_VIEW]: { partition: PAGE_PARTITION, url: START_PAGE, popups: "deny" } },
+  // The kit refuses new windows until openPopups takes over from it.
+  browsers: { [PAGE_VIEW]: { partition: PAGE_PARTITION, url: LOCAL_SITE?.url ?? START_PAGE, popups: "deny" } },
   bridgeRole: "electron",
   // The kit reuses the user's running UiHost or starts one, and starts it again when it dies.
   backend: {
@@ -35,5 +50,7 @@ const starting = createApp({
 });
 
 void starting.then((kit) => {
-  if (kit?.backend) recordVisits(kit, linkUiHost(kit.backend));
+  if (!kit) return;
+  openPopups(kit, refusedAddress);
+  if (kit.backend) recordVisits(kit, linkUiHost(kit.backend));
 });

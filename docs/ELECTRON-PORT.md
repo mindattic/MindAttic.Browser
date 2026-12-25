@@ -62,10 +62,10 @@ The scaffold opens no DevTools port, and needs no code to open one for these cal
 | A port the caller chooses, only when asked for | `--remote-debugging-port=N`. The environment variable is **ignored** | Callers move to the switch |
 | Loopback only | Chromium's default | Keep it; never set `--remote-debugging-address` wider |
 | Its own process, lock and port beside the everyday window | `--user-data-dir=<path>` does it (`src/main/profileFolder.ts`) | `--profile <name\|path>`, applied before `createApp` (M.BRWS-T128) |
-| A start URL or folder | None: a fixed start page (`src/main/index.ts:7`) | The positional argument (M.BRWS-T114, T128) |
+| A start URL or folder | A site folder or `.htm` file, with `--host`, on a first launch (`src/main/launchSite.ts`); it runs in its own partition `persist:site`, without the everyday logins | A URL or search text, and a second launch's arguments (M.BRWS-T128) |
 | The browsed page as a target | A `WebContentsView` in partition `persist:page`, a `page` target | The app's own chrome (`app://browser/`) is a `page` target too: callers must skip it, or they drive the chrome |
 | The page reachable from Playwright's `browser.contexts` | **Unsure**: the page is in a non-default session | Check before the callers move |
-| Logins | A new partition: WebView2's cookies do not carry over | The owner signs in to Midjourney, Suno and YouTube Studio again; popups are refused until M.BRWS-T115 |
+| Logins | A new partition: WebView2's cookies do not carry over | The owner signs in to Midjourney, Suno and YouTube Studio again; sized popups open as windows (`src/main/popups.ts`) |
 | Google sign-in | **Unsure**: Google can refuse sign-in from an embedded browser | Check before the WPF app is deleted |
 
 A second launch without its own user data folder hands its arguments to the running instance and exits, so its
