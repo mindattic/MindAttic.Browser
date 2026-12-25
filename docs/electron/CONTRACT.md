@@ -119,6 +119,19 @@ Browser saved are in the state as they are in the file. So the app can't
 tell by itself whether a page is starred: `browser.favorites.isStarred` compares its address as it is and with the same
 values redacted, ignoring case and a slash at the end.
 
+## How the app's main process calls
+
+Over its own connection, `src/main/uiHostLink.ts`; the renderer has another one.
+
+- **Visits** (`src/main/visits.ts`): one each time the page view's main frame has finished loading an `http` or `https`
+  page. Not for a failed load, an HTTP error, an address that only redirected, `about:` or a page that moves itself
+  without loading. Later titles of that page are sent at most once a second.
+- **Without a UiHost** calls fail at once with `notConnected`. Up to 20 visits wait up to 3 minutes for it, and the rest
+  are dropped. A visit that was sent but not answered isn't sent again, as the host may have recorded it.
+- **A picture too large to send** fails with `refused` and a message that can be shown, before it is sent. Sent, it would
+  close the connection. So main sends screenshots, through this link's `call`, never the renderer.
+- These modules log an error's code, never an address or a title.
+
 ## Not here yet
 
 - Not in the contract: local site folders (M.BRWS-T115), the command line (M.BRWS-T128), recording (no ticket), and what

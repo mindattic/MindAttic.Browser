@@ -2,6 +2,8 @@ import { createApp } from "@mindattic/electron-main";
 import { PAGE_VIEW } from "../pageView";
 import { guardPageNavigation, PAGE_PARTITION } from "./pageGuard";
 import { useProfileFolder } from "./profileFolder";
+import { linkUiHost } from "./uiHostLink";
+import { recordVisits } from "./visits";
 
 /** Until the home page setting comes from the UiHost: that setting's default (BrowserSettings.DefaultHomePage). */
 const START_PAGE = "https://mindattic.com/";
@@ -24,4 +26,14 @@ const starting = createApp({
   window: { width: 1600, height: 900, minWidth: 560, minHeight: 320 },
   // New windows are refused until popups are built (M.BRWS-T115).
   browsers: { [PAGE_VIEW]: { partition: PAGE_PARTITION, url: START_PAGE, popups: "deny" } },
+  bridgeRole: "electron",
+  // The kit reuses the user's running UiHost or starts one, and starts it again when it dies.
+  backend: {
+    appName: "MindAttic.Browser",
+    devPath: "../MindAttic.Browser.UiHost/bin/Debug/net10.0/MindAttic.Browser.UiHost.exe",
+  },
+});
+
+void starting.then((kit) => {
+  if (kit?.backend) recordVisits(kit, linkUiHost(kit.backend));
 });
