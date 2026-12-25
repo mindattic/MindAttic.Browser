@@ -9,6 +9,8 @@
     <IsPackable>false</IsPackable>
     <!-- HOUSE-LAW-1: whole-number versions only; bump the major. -->
     <Version>1.0.0</Version>
+    <ElectronApp>$(MSBuildProjectDirectory)\..\MindAttic.Browser.Electron</ElectronApp>
+    <ContractGenerator>$(ElectronApp)\node_modules\@mindattic\electron-bridge\bin\mindattic-contract.mjs</ContractGenerator>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,5 +21,19 @@
   <ItemGroup>
     <ProjectReference Include="..\MindAttic.Browser.Core\MindAttic.Browser.Core.csproj" />
   </ItemGroup>
+
+  <!-- Contract\*.g.cs are generated from the Electron app's contract.ts (mindattic-contract) before a build when
+       contract.ts is newer. A fresh checkout has no node_modules yet, so the build installs them first (npm ci, from the
+       lockfile and kit\). -->
+  <Target Name="GenerateContract" BeforeTargets="BeforeBuild" Inputs="$(ElectronApp)\contract.ts" Outputs="Contract\MindAtticBrowser.Contract.g.cs;Contract\MindAtticBrowser.Methods.g.cs">
+    <Exec Condition="!Exists('$(ContractGenerator)')" Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ElectronApp)" />
+    <Exec Command="node &quot;$(ContractGenerator)&quot; &quot;$(ElectronApp)\contract.ts&quot; --out Contract" />
+  </Target>
+
+  <Target Name="IncludeGeneratedContract" AfterTargets="GenerateContract">
+    <ItemGroup>
+      <Compile Include="Contract\*.g.cs" Exclude="@(Compile)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

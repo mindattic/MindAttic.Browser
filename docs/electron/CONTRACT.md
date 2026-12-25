@@ -5,9 +5,17 @@ ticket: M.BRWS-T103
 ---
 # MindAttic.Browser.UiHost: methods and state
 
-What `MindAttic.Browser.UiHost.exe` answers and publishes, as it is built. `contract.ts` declares the same shapes for
-the app (M.BRWS-T127); when the two disagree, one of them is wrong and both are fixed in one commit. The wire protocol
-is the kit's: `MindAttic.Components/docs/electron/PROTOCOL.md`.
+What `MindAttic.Browser.UiHost.exe` answers and publishes: the limits, errors and rules behind the shapes. The shapes
+themselves are declared once, in `src/MindAttic.Browser.Electron/contract.ts` (M.BRWS-T127). The wire protocol is the
+kit's: `MindAttic.Components/docs/electron/PROTOCOL.md`.
+
+- **To change a shape**, edit `contract.ts` and build the UiHost. The build writes `src/MindAttic.Browser.UiHost/Contract/`
+  again (commit it with the change), and `AppMethods` doesn't compile until it implements `IMindAtticBrowserMethods` as
+  it now is. On a fresh clone the build runs `npm ci` in the app's folder first, when it has to generate.
+  `npm run contract` in the app's folder does the same without a build.
+- **Not built yet** marks what the contract declares ahead of its ticket. A call to such a method is refused with -32601,
+  the code of a method the host doesn't have, and a message that names the ticket. Its state is never set and its event
+  never sent.
 
 - Names start with `browser.`, the app's name in `createApp`. Params are one object, by name.
 - One UiHost per user (`SingleInstance`). Discovery: `%LOCALAPPDATA%\MindAttic\MindAttic.Browser\uihost.json`.
@@ -29,11 +37,15 @@ come from web pages.
 | `browser.title.update` | `url`, `title` | `updated` | Gives the newest visit to `url` its title; saved within about 2 s |
 | `browser.favorites.star` | `url`, `title?` | `saved` | Stars the page; one starred before gets its old entry back |
 | `browser.favorites.unstar` | `url` | `saved` | Marks the favorite removed |
+| `browser.favorites.isStarred` | `url` | `starred` | **Not built yet (M.BRWS-T117).** Whether the page is a favorite |
+| `browser.history.read` | `end`, `count` | `entries`, `start` | **Not built yet (M.BRWS-T121).** Reads visits older than the state holds |
 | `browser.history.flushNext` | none | `count`, `label`, `saved` | Clears the narrowest of 15 minutes, an hour, a day, a week and all time that has a visit in it |
 | `browser.pinned.toggle` | `id` | `pinned`, `saved` | Gives a cog action its toolbar button or takes it away |
 | `browser.settings.open` | none | `opened`, `filePath` | Opens the Browser's tab in MindAttic Vault; not opened when Vault isn't installed |
 | `browser.capture.saveScreenshot` | `png`, `crop?`, `url?` | `file` | Crops the picture and saves it; the full path of the file |
 | `browser.capture.openFolder` | `url?` | `folder`, `opened` | Opens the site's capture folder in Explorer, or the whole one when the site has none |
+| `browser.operator.send` | `text` | none | **Not built yet (M.BRWS-T104).** Tells Claude what to do on the open page; answers when the run has started, and 1005 while one runs |
+| `browser.operator.stop` | none | none | **Not built yet (M.BRWS-T104).** Stops the run, if there is one |
 
 - `saved: false` means the settings file couldn't be written. The change shows in the state all the same, and is saved
   with the next one that can be. Say so and don't call again.
@@ -45,12 +57,17 @@ come from web pages.
 - `crop`: `{ x, y, width, height }` in the picture's own pixels, all of it inside the picture. Left out: the whole one.
 - The file is `<capture folder>\<site>\<site>_<time>.png`, named by the host from `url`; nothing sent names a file. It
   never replaces one.
+- **Reading older history:** places count from the oldest visit, which is 0, so new visits don't move them. The first
+  page has `end` = the state's `total` less its number of entries; the next has `end` = the last answer's `start`; at
+  `start` 0 there is nothing older. `count` is 1 to 500, and entries come newest last. Clearing the history takes away
+  the newest visits: start again from the state when its `total` drops.
 
 ### Errors
 
 | Code | When |
 |---|---|
 | -32602 | A param is missing, too long or not valid; `data.fields` names it |
+| -32601 | The method isn't built yet; `data.method` names it |
 | 1004 | An address of another kind, or a screenshot that couldn't be written; the message can be shown as it is |
 
 No message repeats an address or a title.
@@ -63,11 +80,19 @@ No message repeats an address or a title.
 | `browser.pinned` | `actions`: the ids with a toolbar button, in order |
 | `browser.favorites` | `items`: `{ url, title, addedAt }`, newest first |
 | `browser.history` | `entries`: `{ url, title, visitedAt }`, **newest last**; `total`: how many are kept |
+| `browser.operator` | **Not built yet (M.BRWS-T104).** `running`: whether Claude is working on the page |
 
 - `browser.history` holds the newest 251 to 500 visits once there are more than 500. It moves on 250 at a time, so a
-  visit is sent as one added entry. Nothing reads the older ones yet; the WPF History window lists them all.
+  visit is sent as one added entry. `browser.history.read` is for the older ones.
 - Times are ISO 8601 with an offset.
-- There are no events.
+
+## Events
+
+| Event | Payload |
+|---|---|
+| `browser.operator.log` | **Not built yet (M.BRWS-T104).** One line of the Ask Claude panel's log: `kind` (`you`, `claude`, `toolStarted`, `toolCompleted`, `error`, `stopped`), `text`, `tool?`, `failed?` |
+
+Events aren't sent again after a reconnect.
 
 ## The settings file
 
@@ -90,12 +115,14 @@ No message repeats an address or a title.
 
 Visits, titles and favorites are stored with secret-looking query values replaced by `REDACTED` (M.BRWS-T81), and only
 such addresses are logged. A starred page with a secret in its address therefore opens without it. Favorites the WPF
-Browser saved are in the state as they are in the file. To tell whether a page is starred, compare its address with the
-same values redacted, ignoring case and a slash at the end.
+Browser saved are in the state as they are in the file. So the app can't
+tell by itself whether a page is starred: `browser.favorites.isStarred` compares its address as it is and with the same
+values redacted, ignoring case and a slash at the end.
 
 ## Not here yet
 
-- Ask Claude (M.BRWS-T104), local site folders (M.BRWS-T115), recording, and `--tour`: a UiHost started for a tour would
-  use the real settings file.
+- Not in the contract: local site folders (M.BRWS-T115), the command line (M.BRWS-T128), recording (no ticket), and what
+  the host asks of the app's main process to drive the page (M.BRWS-T104).
+- `--tour`: a UiHost started for a tour would use the real settings file.
 - The kit's sockets in Electron send at most 4 MiB a message by default, about 3 MB of PNG. The host takes 32 MB, but a
   larger screenshot can't be sent until the kit's limit is raised.

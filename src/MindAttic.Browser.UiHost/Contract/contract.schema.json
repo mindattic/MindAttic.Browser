@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mindattic:contract:MindAtticBrowser",
+  "title": "MindAtticBrowser contract",
+  "methods": {
+    "browser.url.normalize": {
+      "description": "What the address bar's text opens: an address, or a search for it.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.visit.record": {
+      "description": "A page has loaded: adds it to the history.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false,
+        "description": "Not saved when the settings file couldn't be written: the change shows, and is saved with the next one."
+      }
+    },
+    "browser.title.update": {
+      "description": "The page's title came, or changed, after its visit was recorded. A blank one is ignored.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "additionalProperties": false,
+        "description": "Not updated when no visit to the address is kept, or it has that title."
+      }
+    },
+    "browser.favorites.star": {
+      "description": "Stars the page; one starred before gets its old entry back.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false,
+        "description": "Not saved when the settings file couldn't be written: the change shows, and is saved with the next one."
+      }
+    },
+    "browser.favorites.unstar": {
+      "description": "Marks the favorite removed.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "additionalProperties": false,
+        "description": "Not saved when the settings file couldn't be written: the change shows, and is saved with the next one."
+      }
+    },
+    "browser.favorites.isStarred": {
+      "description": "(M.BRWS-T117) Whether the page is a favorite. The host tells, as favorites are kept with secrets in their addresses redacted. Ask again when browser.favorites changes.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "starred": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "starred"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.history.read": {
+      "description": "(M.BRWS-T121) Reads visits older than browser.history holds; the first page ends at its total less its number of entries. New visits go on at the other end, so they don't move a page. An end past the last visit counts as the last.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "end": {
+            "type": "integer",
+            "description": "Where to stop, counted from the oldest visit, which is 0; the visit at end is not included."
+          },
+          "count": {
+            "type": "integer",
+            "description": "How many visits to read at most, 1 to 500."
+          }
+        },
+        "required": [
+          "end",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "visitedAt": {
+                  "type": "string",
+                  "description": "When it was opened. ISO 8601 with an offset."
+                }
+              },
+              "required": [
+                "url",
+                "title",
+                "visitedAt"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Newest last, as in browser.history."
+          },
+          "start": {
+            "type": "integer",
+            "description": "Where the first entry is, and the end of the next page; 0 when there is nothing older."
+          }
+        },
+        "required": [
+          "entries",
+          "start"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.history.flushNext": {
+      "description": "Clears the narrowest of 15 minutes, an hour, a day, a week and all time that has a visit in it.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "0 when the history was empty already."
+          },
+          "label": {
+            "type": "string",
+            "description": "What was cleared, e.g. 'the last hour'."
+          },
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "label",
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.pinned.toggle": {
+      "description": "Gives a cog action its own toolbar button, or takes it away.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "screenshot, record, openFolder, history, autowebnav or settings."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "pinned": {
+            "type": "boolean"
+          },
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pinned",
+          "saved"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.settings.open": {
+      "description": "Opens the browser's tab in MindAttic Vault, unless it isn't installed; its edits come back as state.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "opened": {
+            "type": "boolean"
+          },
+          "filePath": {
+            "type": "string",
+            "description": "The file to edit when Vault isn't installed."
+          }
+        },
+        "required": [
+          "opened",
+          "filePath"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.capture.saveScreenshot": {
+      "description": "Crops the picture and saves it in the capture folder, under the page's site and the time.",
+      "timeoutMs": 120000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "png": {
+            "type": "string",
+            "description": "Base64, without a data: prefix."
+          },
+          "crop": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer"
+              },
+              "y": {
+                "type": "integer"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false,
+            "description": "A part of the picture, in its own pixels."
+          },
+          "url": {
+            "type": "string",
+            "description": "The page's address, which the file is named after."
+          }
+        },
+        "required": [
+          "png"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Its full path."
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "browser.capture.openFolder": {
+      "description": "Opens the page's capture folder in Explorer, or the whole one when the site has no captures yet.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "opened": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "folder",
+          "opened"
+        ],
+        "additionalProperties": false,
+        "description": "Not opened when the folder isn't there yet."
+      }
+    },
+    "browser.operator.send": {
+      "description": "(M.BRWS-T104) Tells Claude what to do on the open page. Answers when the run has started; what it does comes as browser.operator.log. Refused with 1005 while one runs.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "The answer of a method that has nothing to return."
+      }
+    },
+    "browser.operator.stop": {
+      "description": "(M.BRWS-T104) Stops the run, if there is one.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "The answer of a method that has nothing to return."
+      }
+    }
+  },
+  "state": {
+    "browser.settings": {
+      "type": "object",
+      "properties": {
+        "homePage": {
+          "type": "string"
+        },
+        "searchUrl": {
+          "type": "string"
+        },
+        "captureFolder": {
+          "type": "string"
+        },
+        "copyToClipboard": {
+          "type": "boolean"
+        },
+        "cropScreenshots": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "homePage",
+        "searchUrl",
+        "captureFolder",
+        "copyToClipboard",
+        "cropScreenshots"
+      ],
+      "additionalProperties": false
+    },
+    "browser.pinned": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "additionalProperties": false,
+      "description": "The ids with a toolbar button, in order; the settings file may hold ones this app doesn't know."
+    },
+    "browser.favorites": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "addedAt": {
+                "type": "string",
+                "description": "When it was starred. ISO 8601 with an offset."
+              }
+            },
+            "required": [
+              "url",
+              "title",
+              "addedAt"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false,
+      "description": "Starred pages, newest first."
+    },
+    "browser.history": {
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "visitedAt": {
+                "type": "string",
+                "description": "When it was opened. ISO 8601 with an offset."
+              }
+            },
+            "required": [
+              "url",
+              "title",
+              "visitedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "entries",
+        "total"
+      ],
+      "additionalProperties": false,
+      "description": "The newest visits, newest last, and how many there are in all."
+    },
+    "browser.operator": {
+      "type": "object",
+      "properties": {
+        "running": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "running"
+      ],
+      "additionalProperties": false,
+      "description": "(M.BRWS-T104) Whether Claude is working on the page."
+    }
+  },
+  "events": {
+    "browser.operator.log": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "you",
+            "claude",
+            "toolStarted",
+            "toolCompleted",
+            "error",
+            "stopped"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "description": "What was said, or a tool's arguments or result, shortened."
+        },
+        "tool": {
+          "type": "string",
+          "description": "The tool's name, for toolStarted and toolCompleted."
+        },
+        "failed": {
+          "type": "boolean",
+          "description": "For toolCompleted."
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "(M.BRWS-T104) One line of the Ask Claude panel's log."
+    }
+  }
+}

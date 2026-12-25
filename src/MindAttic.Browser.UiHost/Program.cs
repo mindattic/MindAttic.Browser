@@ -1,4 +1,5 @@
 using MindAttic.Browser;
+using MindAttic.Browser.Contract;
 using MindAttic.Browser.UiHost;
 using MindAttic.Components.Electron.Host;
 using MindAttic.Vault.Settings.Manifest;
@@ -19,6 +20,7 @@ builder.AddElectronHost(host =>
     host.LogComponent = "UiHost";
     host.MaxFrameBytes = InputLimits.FrameBytes;
 });
+builder.AddContract<IMindAtticBrowserMethods, AppMethods>();
 builder.Services
     .AddSingleton(new BrowserSettingsStore())
     .AddSingleton<BrowserModel>()
@@ -27,5 +29,4 @@ builder.Services
 
 var app = builder.Build();
 app.MapElectronHost();
-app.MapHostMethods<AppMethods>();
 app.Run();

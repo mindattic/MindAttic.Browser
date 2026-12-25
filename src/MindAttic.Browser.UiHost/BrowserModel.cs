@@ -1,3 +1,5 @@
+using System.Globalization;
+using MindAttic.Browser.Contract;
 using MindAttic.Components.Electron.Host;
 
 namespace MindAttic.Browser.UiHost;
@@ -94,38 +96,18 @@ public sealed class BrowserModel
     /// <summary>The caller holds the gate. A path whose value is what it was sends nothing.</summary>
     private void Publish()
     {
-        state.Set(StatePaths.Settings, new SettingsState(
+        state.Set(MindAtticBrowserStatePaths.BrowserSettings, new SettingsState(
             settings.HomePage, settings.SearchUrl, settings.CaptureFolder, settings.CopyToClipboard, settings.CropScreenshots));
-        state.Set(StatePaths.Pinned, new PinnedState([.. settings.PinnedActions]));
-        state.Set(StatePaths.Favorites, new FavoritesState(
-            [.. settings.ActiveFavorites().Select(f => new FavoriteItem(f.Url, f.Title, f.AddedAt))]));
+        state.Set(MindAtticBrowserStatePaths.BrowserPinned, new PinnedState([.. settings.PinnedActions]));
+        state.Set(MindAtticBrowserStatePaths.BrowserFavorites, new FavoritesState(
+            [.. settings.ActiveFavorites().Select(f => new FavoriteItem(f.Url, f.Title, Iso(f.AddedAt)))]));
 
         var total = settings.History.Count;
         var skipped = total <= HistoryShown ? 0 : (total - HistoryShown + HistoryStep - 1) / HistoryStep * HistoryStep;
-        state.Set(StatePaths.History, new HistoryState(
-            [.. settings.History.OrderBy(h => h.VisitedAt).Skip(skipped).Select(h => new HistoryItem(h.Url, h.Title, h.VisitedAt))], total));
+        state.Set(MindAtticBrowserStatePaths.BrowserHistory, new HistoryState(
+            [.. settings.History.OrderBy(h => h.VisitedAt).Skip(skipped).Select(h => new HistoryItem(h.Url, h.Title, Iso(h.VisitedAt)))], total));
     }
+
+    /// <summary>A time as System.Text.Json writes one, which the settings file has too.</summary>
+    private static string Iso(DateTimeOffset time) => time.ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture);
 }
-
-/// <summary>The state paths; their shapes are the records below.</summary>
-public static class StatePaths
-{
-    public const string Settings = "browser.settings";
-    public const string Pinned = "browser.pinned";
-    public const string Favorites = "browser.favorites";
-    public const string History = "browser.history";
-}
-
-public sealed record SettingsState(string HomePage, string SearchUrl, string CaptureFolder, bool CopyToClipboard, bool CropScreenshots);
-
-public sealed record PinnedState(IReadOnlyList<string> Actions);
-
-/// <summary>Starred pages, newest first.</summary>
-public sealed record FavoritesState(IReadOnlyList<FavoriteItem> Items);
-
-public sealed record FavoriteItem(string Url, string Title, DateTimeOffset AddedAt);
-
-/// <summary>The newest visits, newest last, and how many there are in all.</summary>
-public sealed record HistoryState(IReadOnlyList<HistoryItem> Entries, int Total);
-
-public sealed record HistoryItem(string Url, string Title, DateTimeOffset VisitedAt);

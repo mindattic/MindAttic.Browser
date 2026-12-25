@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using MindAttic.Browser.Contract;
 using MindAttic.Components.Electron.Host;
 
 namespace MindAttic.Browser.UiHost;
@@ -58,11 +59,12 @@ public sealed class ScreenshotFiles(TimeProvider time, ILogger<ScreenshotFiles> 
         try
         {
             var picture = PngPicture.Parse(Convert.FromBase64String(pngBase64));
-            var box = crop is null ? new PixelBox(0, 0, picture.Width, picture.Height) : new PixelBox(crop.X, crop.Y, crop.Width, crop.Height);
-            // Taken apart so that a huge number can't wrap round and pass.
-            if (box.X < 0 || box.Y < 0 || box.IsEmpty || box.Width > picture.Width - box.X || box.Height > picture.Height - box.Y)
+            if (crop is null) return picture.Crop(new PixelBox(0, 0, picture.Width, picture.Height));
+            // Checked as sent, and taken apart, so that a huge number can't wrap round and pass.
+            if (crop.X < 0 || crop.Y < 0 || crop.Width <= 0 || crop.Height <= 0
+                || crop.Width > picture.Width - crop.X || crop.Height > picture.Height - crop.Y)
                 throw InputLimits.Invalid("crop", "crop is not inside the picture.");
-            return picture.Crop(box);
+            return picture.Crop(new PixelBox((int)crop.X, (int)crop.Y, (int)crop.Width, (int)crop.Height));
         }
         catch (Exception ex) when (ex is FormatException or InvalidDataException)
         {
