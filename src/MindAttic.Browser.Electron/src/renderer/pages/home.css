@@ -1,0 +1,6 @@
+/* Layout only: every look comes from the kit's controls and the --ma-* tokens. */
+
+/* Its one entry is this page: the list of pages shows only on another one (About), as the way back. Until M.COMP-T784. */
+.ma-shell__body:has(.browser-page:not([hidden] *)) > .ma-sidebar {
+  display: none;
+}
