@@ -42,6 +42,8 @@ deployed.
 ```
 ### 4.1 Projects
 - `src/MindAttic.Browser` — the WPF app, `net10.0-windows10.0.19041.0`, version 1.0.0.
+- `src/MindAttic.Browser.Core` — the model without a UI, plain `net10.0`: `BrowserSettings` and its store,
+  `BrowserTarget`, `CaptureFiles`, `CropMath`, `BrowserLog`. Same `MindAttic.Browser` namespace as the app.
 - `tests/MindAttic.Browser.Tests` — NUnit.
 - `run.ps1` / `run.bat` — the shared run menu; Redeploy builds Release self-contained to
   `<Release folder>\MindAttic.Browser` (`R:\Apps\MindAttic.Browser` here).

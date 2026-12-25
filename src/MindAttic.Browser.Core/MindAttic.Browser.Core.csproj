@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The browser's model without a UI: settings, favorites, history, targets, capture file names and crop geometry.
+       Plain net10.0, so the WPF app and the headless UiHost share it; no WPF, WinForms or WebView2 reference here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>MindAttic.Browser.Core</AssemblyName>
+    <!-- The app's own namespace, so callers of the types that moved here didn't change. -->
+    <RootNamespace>MindAttic.Browser</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- HOUSE-LAW-1: whole-number versions only; bump the major. -->
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- From C:\LocalNuGet (see NuGet.config). Keep the versions in step with MindAttic.Browser.csproj. -->
+    <PackageReference Include="MindAttic.Media.Capture" Version="1.0.0" />
+    <PackageReference Include="MindAttic.Vault" Version="8.0.0" />
+    <PackageReference Include="MindAttic.Log" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MindAttic.Browser" />
+    <InternalsVisibleTo Include="MindAttic.Browser.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/MindAttic.Browser.Core/MindAttic.Browser.Core.csproj" />
     <Project Path="src/MindAttic.Browser/MindAttic.Browser.csproj" />
   </Folder>
   <Folder Name="/tests/">

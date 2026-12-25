@@ -14,7 +14,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `Directory.Build.props` | M.BRWS-T79 | assigned | build tooling (shared MSBuild props for the Debug/Release build T79 covers) |
 | `src/MindAttic.Browser/App.xaml` | M.BRWS-T53 | assigned | composition root (WPF startup resources); T53's own ref already credits MainWindow as its built membrane and App.xaml is the entry point that hosts it |
 | `src/MindAttic.Browser/ClipboardService.cs` | M.BRWS-T62 | assigned | the epic's own defining behavior ("lands on the clipboard in one action"), shared tissue between T63 (screenshots) and T67 (recording); T62's ref already names it as built-membrane evidence |
-| `src/MindAttic.Browser/CropMath.cs` | M.BRWS-T65 | assigned | pure clamp/resize math used only by CropWindow.xaml.cs, which implements T65's "select, move or resize a box" |
+| `src/MindAttic.Browser.Core/CropMath.cs` | M.BRWS-T65 | assigned | pure clamp/resize math used only by CropWindow.xaml.cs, which implements T65's "select, move or resize a box" |
 | `src/MindAttic.Browser/CropWindow.xaml` | M.BRWS-T65 | assigned | the crop lightbox UI for T65's select/move/resize behavior; history (M.BRWS-T16) only credits an unrelated package rename |
 | `src/MindAttic.Browser/CropWindow.xaml.cs` | M.BRWS-T65 | assigned | crop lightbox interaction logic for T65; history (M.BRWS-T46, T30) only credits later bug-fix chores, not the seated story |
 | `src/MindAttic.Browser/MainWindow.xaml` | M.BRWS-T53 | assigned | composition root markup; T53's own ref already credits MainWindow as its built epic membrane (R17), joining T53/T60/T62/T73/T76 |
@@ -29,12 +29,12 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `src/MindAttic.Browser/App.xaml.cs` | accounted | M.BRWS-T10 | history | M.BRWS-T10 M.BRWS-T39 |
 | `src/MindAttic.Browser/AutoWebNavWindow.xaml` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
 | `src/MindAttic.Browser/AutoWebNavWindow.xaml.cs` | accounted | M.BRWS-T13 | history | M.BRWS-T13 |
-| `src/MindAttic.Browser/BrowserLog.cs` | accounted | M.BRWS-T10 | history | M.BRWS-T10 |
-| `src/MindAttic.Browser/BrowserSettings.cs` | accounted | M.BRWS-T42 | history | M.BRWS-T42 M.BRWS-T13 M.BRWS-T12 |
-| `src/MindAttic.Browser/BrowserTarget.cs` | accounted | M.BRWS-T39 | history | M.BRWS-T39 |
-| `src/MindAttic.Browser/CaptureFiles.cs` | accounted | M.BRWS-T39 | history | M.BRWS-T39 |
+| `src/MindAttic.Browser.Core/BrowserLog.cs` | accounted | M.BRWS-T10 | history | M.BRWS-T10 |
+| `src/MindAttic.Browser.Core/BrowserSettings.cs` | accounted | M.BRWS-T42 | history | M.BRWS-T42 M.BRWS-T13 M.BRWS-T12 |
+| `src/MindAttic.Browser.Core/BrowserTarget.cs` | accounted | M.BRWS-T39 | history | M.BRWS-T39 |
+| `src/MindAttic.Browser.Core/CaptureFiles.cs` | accounted | M.BRWS-T39 | history | M.BRWS-T39 |
 | `src/MindAttic.Browser/ClipboardService.cs` | accounted | M.BRWS-T62 | assigned |  |
-| `src/MindAttic.Browser/CropMath.cs` | accounted | M.BRWS-T65 | assigned |  |
+| `src/MindAttic.Browser.Core/CropMath.cs` | accounted | M.BRWS-T65 | assigned |  |
 | `src/MindAttic.Browser/CropWindow.xaml` | accounted | M.BRWS-T65 | assigned |  |
 | `src/MindAttic.Browser/CropWindow.xaml.cs` | accounted | M.BRWS-T65 | assigned |  |
 | `src/MindAttic.Browser/HistoryWindow.xaml` | accounted | M.BRWS-T12 | history | M.BRWS-T12 |

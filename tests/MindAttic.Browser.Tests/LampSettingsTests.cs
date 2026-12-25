@@ -181,7 +181,7 @@ public class LampSettingsTests
     [Test]
     public void TheCogOpensVaultAndTheOldWindowIsGone()
     {
-        Assert.That(typeof(BrowserSettings).Assembly.GetType("MindAttic.Browser.SettingsWindow"), Is.Null);
+        Assert.That(typeof(App).Assembly.GetType("MindAttic.Browser.SettingsWindow"), Is.Null);
         Assert.That(VaultSettings.Link(BrowserSettingsStore.AppBucket), Is.EqualTo("mindattic-vault://open?app=MindAttic.Browser"));
     }
 
