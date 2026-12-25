@@ -237,3 +237,50 @@ The polish-and-release epic: the Browser is presented as a released 1.0 app.
 |---|---|---|
 | 2026-11-30 | Specification written from the BIBLE, overview, RELEASE charter, code, commit log and ticket history; built work filed as epics E1–E4; MS-70 is the finished product, since the docs describe nothing beyond it and rule out extensions, sync and accounts | MAT-T398 |
 | 2026-11-30 | MAT-T462 single-source pass: 3 renamed, 0 buckets, 1 requires added, 1 platform re-point (crash detail named as the shared Log sink); E5 and E6 are single-feature epics, kept: each is one outcome | MAT-T466 |
+| 2026-12-25 | Electron app added as section 9: epic E7 with its features and stories | M.BRWS-T106 |
+
+## 9. Electron app
+### E7. Browser Electron app — M.BRWS-T89 — not yet on a milestone
+MindAttic.Browser gets `MindAttic.Browser.Electron.exe`: an Electron app (main, preload, sandboxed React renderer) on
+the shared `@mindattic/electron-*` kit, over a headless .NET `MindAttic.Browser.UiHost`, at parity with or better than
+the WPF Browser. The browsed page is an Electron `WebContentsView` (own session partition under the Browser profile,
+sandboxed, no preload, no Node) in place of WebView2, and is never given `window.mindattic`. Settings stay in
+MindAttic.Vault. The WPF Browser runs beside it until the parity sign-off and is then deleted (MAT-T732, F7.7). The
+port follows `mindattic-agent-standard/docs/ELECTRON-STANDARD.md`. Nothing in E7 is built yet.
+
+#### F7.1 Headless browser model and UiHost — M.BRWS-T90
+The settings, favorites, history, capture-file and operator logic run without WPF or WebView2.
+- **S7.1.1 Browser model runs without WPF** — M.BRWS-T91: `MindAttic.Browser.Core` holds the model and the operator;
+  the WPF Browser behaves as before.
+- **S7.1.2 UiHost serves the browser model** — M.BRWS-T94: `MindAttic.Browser.UiHost` serves settings, favorites,
+  history, capture and the operator, and drives the Electron page for Ask Claude. M.BRWS-T98, T100 and T101 are
+  tickets for this same story with no tasks under them.
+- **S7.1.3 Browser Electron app on paper** — M.BRWS-T105: this section.
+
+#### F7.2 Electron app scaffold — M.BRWS-T107
+`src/MindAttic.Browser.Electron` on the kit, with the chrome over an Electron page view.
+- **S7.2.1 The Electron app starts and connects** — M.BRWS-T108: it starts or reuses UiHost and opens the home page;
+  browsing still works while UiHost is stopped.
+
+#### F7.3 Browsing window — M.BRWS-T111
+- **S7.3.1 Address bar and navigation** — M.BRWS-T112
+- **S7.3.2 Local sites and popups** — M.BRWS-T114
+- **S7.3.3 Favorites and star** — M.BRWS-T116
+- **S7.3.4 Cog menu and pinned actions** — M.BRWS-T118
+- **S7.3.5 History window** — M.BRWS-T120
+
+#### F7.4 Callers and contract — M.BRWS-T125
+Every caller of the WPF app is listed in `docs/ELECTRON-PORT.md` as kept, repointed or shimmed (M.BRWS-T126), and
+`contract.ts` with its generated C# declares every method and state path the WPF UI uses (M.BRWS-T127). No stories.
+
+#### F7.5 Desktop integration — M.BRWS-T128
+The Electron exe takes the WPF app's arguments and deep links, tray and shortcuts where it had them, media roots and
+`--tour` safe demo state. No stories yet.
+
+#### F7.6 Release — M.BRWS-T129
+Electron publish beside the WPF build, the run menu and shortcut, a TourGroup entry, and every caller repointed. No
+stories yet.
+
+#### F7.7 Parity and retire — M.BRWS-T130
+End-to-end specs for each WPF view and the owner's sign-off prove parity; then the WPF project, its tests and its
+MindAttic.Components.Wpf reference are deleted. No stories yet.
